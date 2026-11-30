@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!requirements.txt
+!app/
+!app/**
+!studio_tools/
+!studio_tools/**
+**/__pycache__/
+**/*.pyc

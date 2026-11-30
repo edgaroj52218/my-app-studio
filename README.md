@@ -6,6 +6,7 @@ enforce member/admin permissions. Each lesson ends with a visible result, actual
 checks and a short GitHub record. Your decisions are still pending in this template.
 
 This follows the [Server Studio](https://github.com/kaw393939/373_hosting).
+For the hosted portfolio and Practical Test domain move, see the [deployment guide](deploy/README.md).
 That repository owns your server and proxy; this one owns your application.
 Start locally here. Deployment into your existing server is a later agreed step.
 
