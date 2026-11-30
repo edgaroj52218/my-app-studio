@@ -4,6 +4,7 @@ runtime/
 __pycache__/
 *.pyc
 .env
+app.env
 .env.*
 !*.example
 test-results/

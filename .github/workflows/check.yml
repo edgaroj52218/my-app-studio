@@ -55,3 +55,42 @@ jobs:
           name: failed-windows-browser-check
           path: test-results/
           if-no-files-found: ignore
+
+  deploy:
+    needs: [check, windows]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.APP_STUDIO_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/edgaroj52218/my-app-studio:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and smoke-test the production container
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -t "$IMAGE" .
+          docker network create hosting-web
+          printf 'APP_SECRET=%s\n' "$(openssl rand -hex 32)" > deploy/app.env
+          docker compose -p app-studio -f deploy/compose.yaml up -d --wait --wait-timeout 90
+          docker compose -p app-studio -f deploy/compose.yaml down -v
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: docker push "$IMAGE"
+      - name: Deploy the tested image
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "sudo -n /usr/local/sbin/app-studio-deploy $IMAGE"

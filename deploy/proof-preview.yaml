@@ -1,0 +1,5 @@
+# Temporary override for the original Practical Test production service.
+services:
+  site:
+    labels:
+      traefik.http.routers.is373-prod.rule: "Host(`edgarstevenojeda.site`) || Host(`proof.edgarstevenojeda.site`)"

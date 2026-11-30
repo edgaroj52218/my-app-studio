@@ -1,0 +1,31 @@
+services:
+  app:
+    image: ${IMAGE:?Set the app image}
+    restart: unless-stopped
+    env_file: app.env
+    environment:
+      APP_MODE: production
+      APP_ORIGIN: https://edgarstevenojeda.site
+      APP_DATABASE: /app/runtime/studio.sqlite3
+    volumes:
+      - accounts:/app/runtime
+    networks: [hosting-web]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: hosting-web
+      traefik.http.routers.appstudio.rule: "Host(`edgarstevenojeda.site`)"
+      traefik.http.routers.appstudio.entrypoints: websecure
+      traefik.http.routers.appstudio.priority: "100"
+      traefik.http.routers.appstudio.tls.certresolver: letsencrypt
+      traefik.http.routers.appstudio.service: appstudio
+      traefik.http.services.appstudio.loadbalancer.server.port: "8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import Request, urlopen; urlopen(Request('http://127.0.0.1:8000/health', headers={'Host':'edgarstevenojeda.site'}), timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+volumes:
+  accounts:
+networks:
+  hosting-web:
+    external: true

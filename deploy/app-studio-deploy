@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+[[ $# == 1 && $1 =~ ^ghcr\.io/edgaroj52218/my-app-studio:[0-9a-f]{40}$ ]] || exit 2
+export IMAGE="$1"
+cd /opt/app-studio
+docker compose -p app-studio pull
+docker compose -p app-studio up -d --wait --wait-timeout 90
+curl --fail --silent --show-error --retry 6 --retry-all-errors https://edgarstevenojeda.site/health |
+  python3 -c 'import json,sys; sys.exit(json.load(sys.stdin) != {"status":"ok","mode":"production"})'
