@@ -6,9 +6,15 @@
   <p>Ask how to list network interfaces, check an interface address, or find the default gateway on Ubuntu. Each answer links to the relevant passage in the Ubuntu Server guide.</p>
   <form method="post" action="/rag" class="ask-form">
     <label for="question">Your Linux networking question</label>
-    <textarea name="question" id="question" rows="3" maxlength="400" required>{{ question }}</textarea>
+    <textarea name="question" id="question" rows="3" maxlength="400" required>{% if result %}{{ result.question }}{% endif %}</textarea>
+    <fieldset class="suggestions" hidden>
+      <legend>Suggested questions</legend>
+      <button type="button">How can I check the default gateway on my Ubuntu VM and identify its address in the output?</button>
+      <button type="button">How do I list the network interfaces on Ubuntu?</button>
+      <button type="button">How do I check the IP address of one network interface?</button>
+    </fieldset>
     <p class="field-help">Live generation sends the question and selected public documentation to OpenAI. Use a question without private details.</p>
-    <button type="submit" class="button">Ask question</button>
+    <button type="submit" class="button">Ask Question</button>
   </form>
   {% if result %}
   <section aria-labelledby="answer-title">
@@ -29,4 +35,5 @@
   {% endif %}
   <p><a href="/rag/import">Inspect the source import and stored chunks</a> · <a href="https://github.com/edgaroj52218/my-app-studio">Application repository</a></p>
 </section>
+<script src="/static/question-suggestions.js" defer></script>
 {% endblock %}

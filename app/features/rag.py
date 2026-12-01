@@ -13,10 +13,6 @@ from pydantic import BaseModel, Field
 from app import rag_store as store
 
 router = APIRouter()
-EXAMPLE = (
-    "How can I check the default gateway on my Ubuntu VM "
-    "and identify its address in the output?"
-)
 MODEL = "gpt-4o-mini"
 ABSTAIN = "The imported passage does not answer this question."
 
@@ -152,9 +148,9 @@ def provider_status(error):
 
 @router.get("/rag")
 def question_page(request: Request):
-    """Show the public demonstration question."""
+    """Start a fresh question form."""
     return request.app.state.templates.TemplateResponse(
-        request=request, name="rag.html", context={"question": EXAMPLE}
+        request=request, name="rag.html", context={}
     )
 
 
@@ -165,7 +161,7 @@ def ask_form(request: Request, question: str = Form(min_length=1, max_length=400
     return request.app.state.templates.TemplateResponse(
         request=request,
         name="rag.html",
-        context={"question": question, "result": result},
+        context={"result": result},
     )
 
 
