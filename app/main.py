@@ -11,8 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import branding, database, security
-from app.features import accounts, roles
+from app import branding, database, rag_store, security
+from app.features import accounts, rag, roles
 from app.settings import Settings
 from studio_tools.live import revision as current_revision
 
@@ -23,6 +23,7 @@ def create_app(settings=None):
     """Create an isolated testable app; no test uses the learner's real database."""
     settings = settings or Settings.load()
     database.initialize(settings)
+    rag_store.initialize(settings.database.with_name("docker-rag.sqlite3"))
     application = FastAPI(title="IS373 App Studio", docs_url=None, redoc_url=None)
     application.add_middleware(
         TrustedHostMiddleware,
@@ -38,6 +39,7 @@ def create_app(settings=None):
     )
     application.include_router(accounts.router)
     application.include_router(roles.router)
+    application.include_router(rag.router)
     application.state.feature_flags = lambda: {
         "accounts": any(route.path == "/api/me" for route in accounts.router.routes),
         "roles": any(route.path == "/api/admin" for route in roles.router.routes),
@@ -82,6 +84,12 @@ def create_app(settings=None):
     def api_map(request: Request):
         return application.state.templates.TemplateResponse(
             request=request, name="api.html", context={}
+        )
+
+    @application.get("/projects/it490", include_in_schema=False)
+    def it490(request: Request):
+        return application.state.templates.TemplateResponse(
+            request=request, name="it490.html", context={}
         )
 
     @application.get("/health")

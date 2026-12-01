@@ -44,6 +44,7 @@ def server(tmp_path_factory):
         APP_SECRET="disposable-browser-test-key-" + uuid.uuid4().hex,
         STUDIO_LIVE_RELOAD="0",
     )
+    environment.pop("OPENAI_API_KEY", None)
     with (directory / "server.log").open("w") as output:
         process = subprocess.Popen(
             [
@@ -106,6 +107,21 @@ def test_homepage_keyboard_and_mobile_layout(page, server):
     assert page.get_by_role("navigation", name="Main navigation").is_visible()
     if LEVEL >= 1:
         expect(page.get_by_text("Your Project", exact=True)).to_have_count(0)
+
+
+def test_review2_visit_case_study_and_source(page, server):
+    """Follow the public project links and submit the keyless question form."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(server.url)
+    page.get_by_role("link", name="Explore my work").click()
+    page.get_by_role("link", name="Read my contribution").click()
+    expect(page.get_by_role("heading", name="My contribution")).to_be_visible()
+    page.get_by_role("link", name="Docker Q&A").click()
+    page.get_by_role("button", name="Ask question").click()
+    expect(page.get_by_role("status")).to_contain_text("Model generation is pending")
+    page.get_by_role("link", name="D2-localhost", exact=True).click()
+    expect(page.locator("#D2-localhost blockquote")).to_contain_text("28.0.0")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 
 def test_current_lesson_browser_journey(page, server):

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}IT490 Systems Integration · {{ brand.name }}{% endblock %}
+{% block content %}
+<article class="review-page">
+  <a href="/#projects">Back to projects</a>
+  <h1>IT490 Systems Integration</h1>
+  <p class="availability">Case study in progress</p>
+  <h2>What the team built</h2>
+  <p>Our distributed application ran on four Linux virtual machines. We separated the web frontend, the database backend, the RabbitMQ broker, and the DMZ service. A user request could depend on several machines before a result reached the browser.</p>
+  <h2>My contribution</h2>
+  <p>I worked on UFW firewall configuration and PHP session authentication in an Ubuntu and VirtualBox environment. The session work involved passing a session key and checking it through RabbitMQ when the user opened the dashboard.</p>
+  <h2>Evidence</h2>
+  <p>The team repository lists me as a contributor. I’m still collecting a specific configuration change and a before-and-after check for this write-up.</p>
+  <p><a href="https://github.com/kategomezb/Survivalists-IT490">Team repository</a> · <a href="https://github.com/edgaroj52218/is373-individual-projects#featured-portfolio-projects">Individual project record</a></p>
+</article>
+{% endblock %}
