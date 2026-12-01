@@ -98,12 +98,13 @@ def test_homepage_keyboard_and_mobile_layout(page, server):
     expect(page.locator("#main")).to_be_focused()
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    assert (
-        page.locator(".button").evaluate(
-            "element => element.getBoundingClientRect().height"
+    buttons = page.locator(".button")
+    expect(page.get_by_role("link", name="Explore my work")).to_be_visible()
+    expect(page.get_by_role("link", name="View my Resume")).to_be_visible()
+    for button in buttons.all():
+        assert (
+            button.evaluate("element => element.getBoundingClientRect().height") >= 44
         )
-        >= 44
-    )
     assert page.get_by_role("navigation", name="Main navigation").is_visible()
     if LEVEL >= 1:
         expect(page.get_by_text("Your Project", exact=True)).to_have_count(0)
