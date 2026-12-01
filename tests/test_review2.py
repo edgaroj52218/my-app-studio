@@ -10,31 +10,38 @@ def test_homepage_to_case_and_assistant(client):
     page = client.get("/").text
     assert "Technical Support Specialist" in page and "Network Aide posting" in page
     assert 'href="/projects/it490"' in page and 'href="/rag"' in page
+    assert page.count("Résumé") == 1 and "03 / Résumé" in page
+    assert 'href="/static/Edgar_Ojeda_Resume.pdf" target="_blank"' in page
+    pdf = client.get("/static/Edgar_Ojeda_Resume.pdf")
+    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
+    assert pdf.headers["content-type"] == "application/pdf"
+    assert "attachment" not in pdf.headers.get("content-disposition", "")
+    assert "Completed project" in client.get("/projects/it490").text
     assert "My contribution" in client.get("/projects/it490").text
     assert rag.EXAMPLE in client.get("/rag").text
 
 
 def test_repeat_import_preserves_actual_records(client, settings):
-    path = settings.database.with_name("docker-rag.sqlite3")
+    path = settings.database.with_name("linux-networking.sqlite3")
     with closing(store.connect(path)) as db:
         before = store.inventory(db)
     store.initialize(path)
     with closing(store.connect(path)) as db:
         assert store.inventory(db) == before
     assert len(before["chunks"]) == 3
-    assert "D2-localhost" in client.get("/rag/import").text
-    assert client.get("/rag/license").text.startswith("Apache License")
+    assert "NET-gateway" in client.get("/rag/import").text
+    assert client.get("/rag/license").text.startswith("Ubuntu Server documentation")
 
 
 def test_real_keyword_retrieval_and_missing_evidence(client, monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     trace = client.post("/api/rag/ask", json={"question": rag.EXAMPLE}).json()
-    assert trace["hit"]["id"] == "D2-localhost"
-    assert "28.0.0" in trace["hit"]["passage"]
-    assert trace["hit"]["url"].endswith("#L40-L58")
+    assert trace["hit"]["id"] == "NET-gateway"
+    assert "ip route show" in trace["hit"]["passage"]
+    assert trace["hit"]["url"].endswith("#L217-L229")
     assert trace["answer"] is None and trace["mode"] == "Keyword preview"
     html = client.post("/rag", data={"question": rag.EXAMPLE}).text
-    assert "Model generation is pending" in html and "D2-localhost" in html
+    assert "Model generation is pending" in html and "NET-gateway" in html
     missing = client.post(
         "/api/rag/ask", json={"question": "Who won Wimbledon?"}
     ).json()
@@ -47,11 +54,11 @@ def test_vector_to_generator_wiring_with_fixture(client, monkeypatch):
 
     def fake_embed(texts):
         batch_sizes.append(len(texts))
-        return [[1, 0] if "localhost" in text else [0, 1] for text in texts]
+        return [[1, 0] if "default gateway" in text.lower() else [0, 1] for text in texts]
 
     def fake_generate(question, hit):
-        assert question == rag.EXAMPLE and hit["id"] == "D2-localhost"
-        assert "28.0.0" in hit["passage"]
+        assert question == rag.EXAMPLE and hit["id"] == "NET-gateway"
+        assert "ip route show" in hit["passage"]
         return "Fixture output"
 
     monkeypatch.setattr(rag, "embed", fake_embed)

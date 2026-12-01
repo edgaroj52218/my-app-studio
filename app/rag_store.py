@@ -1,4 +1,4 @@
-"""Import a pinned Docker excerpt and search its passages in SQLite."""
+"""Import a pinned Ubuntu networking excerpt and search its passages in SQLite."""
 
 from contextlib import closing
 from datetime import datetime, timezone
@@ -9,7 +9,7 @@ import re
 import sqlite3
 
 DATA = Path(__file__).with_name("data")
-SOURCE = json.loads((DATA / "docker-port-publishing.json").read_text(encoding="utf-8"))
+SOURCE = json.loads((DATA / "ubuntu-networking.json").read_text(encoding="utf-8"))
 EMBED_MODEL = "text-embedding-3-small"
 DAILY_LIMIT = 12
 
@@ -69,9 +69,9 @@ def inventory(db):
 
 
 STOP = set(
-    "a an and are as be can do does docker for from how i in is it my of on "
+    "a an and are as be can do does ubuntu for from how i in is it my of on "
     "or the to what which with me make only own computer container containers "
-    "port ports published publish accessible".split()
+    "linux vm output its identify".split()
 )
 
 

@@ -6,30 +6,27 @@ import json
 from urllib.request import Request, urlopen
 
 QUESTION = (
-    "How do I publish a Docker port only on localhost, "
-    "and which older versions have a limitation?"
+    "How can I check the default gateway on my Ubuntu VM "
+    "and identify its address in the output?"
 )
 
 
 def evaluate_trace(trace):
-    """Compare the actual answer with the source and expected mapping."""
+    """Check the command and gateway field against the cited Ubuntu passage."""
     hit = trace.get("hit") or {}
     answer = (trace.get("answer") or "").lower()
     return {
         "real_vector_retrieval": trace["mode"] == "Vector search",
-        "correct_stored_chunk": hit.get("id") == "D2-localhost",
-        "pinned_citation": hit.get("url", "").endswith("#L40-L58"),
+        "correct_stored_chunk": hit.get("id") == "NET-gateway",
+        "pinned_citation": hit.get("url", "").endswith("#L217-L229"),
         "model_answer_returned": bool(answer and trace.get("model")),
-        "loopback_binding": "127.0.0.1:8080:80" in answer or "[::1]:8080:80" in answer,
-        "version_warning": "28.0.0" in answer
-        and any(
-            term in answer for term in ("l2", "layer 2", "layer-2", "same network")
-        ),
+        "read_only_command": "ip route show" in answer,
+        "gateway_field": "via" in answer,
     }
 
 
 def main():
-    """A preview, abstention or incomplete version warning cannot pass this check."""
+    """A preview, abstention or missing gateway field cannot pass this check."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("origin", help="App origin, e.g. http://127.0.0.1:8012")
     parser.add_argument(

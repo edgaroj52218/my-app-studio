@@ -23,7 +23,7 @@ def create_app(settings=None):
     """Create an isolated testable app; no test uses the learner's real database."""
     settings = settings or Settings.load()
     database.initialize(settings)
-    rag_store.initialize(settings.database.with_name("docker-rag.sqlite3"))
+    rag_store.initialize(settings.database.with_name("linux-networking.sqlite3"))
     application = FastAPI(title="IS373 App Studio", docs_url=None, redoc_url=None)
     application.add_middleware(
         TrustedHostMiddleware,

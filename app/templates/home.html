@@ -8,21 +8,24 @@
 </section>
 <section id="about" class="two-column" aria-labelledby="about-title">
   <div><h2 id="about-title">About my work</h2></div>
-  <div><p>{{ brand.promise }}</p><p>In my NJIT coursework I’ve worked with Ubuntu virtual machines, Docker, and services that communicate across a network. I’m interested in how to trace a connection from a user’s request to the service that handles it.</p></div>
+  <div><p>{{ brand.promise }}</p><p>I work with Linux and networking, especially on Ubuntu virtual machines. In IT490, I configured UFW firewall rules and worked on session checks that passed through RabbitMQ. I like tracing a request across machines to understand where a connection breaks.</p></div>
 </section>
 <section id="projects" class="projects-section" aria-labelledby="projects-title">
   <h2 id="projects-title">Selected projects</h2>
   <p class="section-intro">The Essex County College Network Aide posting emphasized troubleshooting and documenting connectivity. I put my Linux networking project first so a hiring manager can see where I practiced those skills.</p>
   <p><a href="https://essex.peopleadmin.com/postings/4793">Network Aide posting</a> · <a href="https://github.com/edgaroj52218/is373-individual-projects#employer-research">Employer research notes</a></p>
   <div class="project-outline">
-    <article><h3>IT490 Systems Integration</h3><p>On a four-VM team project, I worked on UFW firewall configuration and PHP session authentication.</p><p class="availability">Case study in progress</p><p><a href="/projects/it490">Read my contribution</a></p></article>
+    <article><h3>IT490 Systems Integration</h3><p>On a four-VM team project, I worked on UFW firewall configuration and PHP session authentication.</p><p class="availability">Completed project</p><p><a href="/projects/it490">Read my contribution</a></p></article>
     <article><h3>FastAPI deployment</h3><p>I deployed this portfolio behind Traefik. GitHub Actions runs the application checks before the deployment job.</p><p class="availability">Case study in progress</p><p><a href="https://github.com/edgaroj52218/my-app-studio/actions/runs/46531051075">View the deployment check</a></p></article>
-    <article><h3>Docker Troubleshooting Assistant</h3><p>Ask a Docker networking question and inspect the exact passage behind the result.</p><p class="availability">Build in progress</p><p><a href="/rag">Try the assistant</a></p></article>
+    <article><h3>Linux Networking Assistant</h3><p>Look up an Ubuntu networking command and follow the answer back to its source.</p><p class="availability">Build in progress</p><p><a href="/rag">Try the assistant</a></p></article>
   </div>
 </section>
 <section id="resume" class="two-column resume-section" aria-labelledby="resume-title">
-  <div><p class="eyebrow">03 / Résumé</p><h2 id="resume-title">Experience, in one place.</h2></div>
-  <div><p>My résumé will provide a closer look at my experience and background.</p><p class="availability">Résumé not yet available.</p><p class="muted">A download will appear here when the document is added.</p></div>
+  <div><p class="eyebrow">03 / Résumé</p><h2 id="resume-title">Resume</h2></div>
+  <div><p>B.S. in Information Technology, NJIT · Expected May 2027</p>
+    <ul><li>IT490 Systems Integration: Linux firewalls and session authentication</li><li>FastAPI portfolio: deployment and automated checks</li><li>Linux Networking Assistant: source-backed Ubuntu troubleshooting</li></ul>
+    <a class="button" href="/static/Edgar_Ojeda_Resume.pdf" target="_blank" rel="noopener">Open resume PDF (new tab)</a>
+  </div>
 </section>
 {% if not features.accounts %}<aside class="account-note" aria-label="Account availability">This portfolio is public to browse. Signup and login are not available yet.</aside>{% endif %}
 {% endblock %}

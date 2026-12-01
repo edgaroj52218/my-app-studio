@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Docker Troubleshooting Assistant · {{ brand.name }}{% endblock %}
+{% block title %}Linux Networking Assistant · {{ brand.name }}{% endblock %}
 {% block content %}
 <section class="review-page">
-  <h1>Docker Troubleshooting Assistant</h1>
-  <p>Ask about published ports, bridge networks, or localhost. This build searches three passages from Docker’s port-publishing documentation.</p>
+  <h1>Linux Networking Assistant</h1>
+  <p>Ask how to list network interfaces, check an interface address, or find the default gateway on Ubuntu. Each answer links to the relevant passage in the Ubuntu Server guide.</p>
   <form method="post" action="/rag" class="ask-form">
-    <label for="question">Your Docker question</label>
+    <label for="question">Your Linux networking question</label>
     <textarea name="question" id="question" rows="3" maxlength="400" required>{{ question }}</textarea>
     <p class="field-help">Live generation sends the question and selected public documentation to OpenAI. Use a question without private details.</p>
     <button type="submit" class="button">Ask question</button>
@@ -23,7 +23,7 @@
     <p>{{ result.mode }} · <a href="/rag/import#{{ result.hit.id }}">{{ result.hit.id }}</a> · {{ result.hit.heading }}
       {% if result.hit.score is defined %} · cosine similarity {{ "%.3f"|format(result.hit.score) }}{% endif %}</p>
     <blockquote>{{ result.hit.passage }}</blockquote>
-    <p><a href="{{ result.hit.url }}">Open these lines in Docker’s source</a></p>
+    <p><a href="{{ result.hit.url }}">Open these lines in Ubuntu’s documentation</a></p>
     {% else %}<p>No relevant passage was found.</p>{% endif %}
   </section>
   {% endif %}

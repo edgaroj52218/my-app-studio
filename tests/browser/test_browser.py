@@ -116,11 +116,11 @@ def test_review2_visit_case_study_and_source(page, server):
     page.get_by_role("link", name="Explore my work").click()
     page.get_by_role("link", name="Read my contribution").click()
     expect(page.get_by_role("heading", name="My contribution")).to_be_visible()
-    page.get_by_role("link", name="Docker Q&A").click()
+    page.get_by_role("link", name="Linux Q&A").click()
     page.get_by_role("button", name="Ask question").click()
     expect(page.get_by_role("status")).to_contain_text("Model generation is pending")
-    page.get_by_role("link", name="D2-localhost", exact=True).click()
-    expect(page.locator("#D2-localhost blockquote")).to_contain_text("28.0.0")
+    page.get_by_role("link", name="NET-gateway", exact=True).click()
+    expect(page.locator("#NET-gateway blockquote")).to_contain_text("ip route show")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 
