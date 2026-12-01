@@ -4,10 +4,13 @@
 <article class="review-page">
   <a href="/rag">Back to Linux Q&amp;A</a>
   <h1>Source import record</h1>
+  <p>Imported into this database at <time>{{ record.imported }}</time>.</p>
+  {% for source in sources %}
   <h2>{{ source.id }} · {{ source.title }}</h2>
-  <p>{{ source.publisher }} · <a href="{{ source.url }}">Documentation page</a> · <a href="{{ source.source }}">Pinned revision {{ source.revision[:8] }}</a> · <a href="/rag/license">{{ source.license }}</a></p>
-  <p>Snapshot captured {{ source.captured }}. Imported into this database at <time>{{ record.imported }}</time>.</p>
+  <p>{{ source.publisher }} · <a href="{{ source.url }}">Documentation page</a> · <a href="{{ source.source }}">Pinned revision {{ source.revision[:8] }}</a> · <a href="{{ source.license_url|default('/rag/license') }}">{{ source.license }}</a></p>
+  <p>Snapshot captured {{ source.captured }}.</p>
   <p>{{ source.transformation }}</p>
+  {% endfor %}
   <h2>Stored passages ({{ record.chunks|length }})</h2>
   {% for chunk in record.chunks %}
   <section id="{{ chunk.id }}">

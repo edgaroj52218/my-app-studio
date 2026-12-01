@@ -9,7 +9,9 @@ import re
 import sqlite3
 
 DATA = Path(__file__).with_name("data")
-SOURCE = json.loads((DATA / "ubuntu-networking.json").read_text(encoding="utf-8"))
+SOURCES = [
+    json.loads(path.read_text(encoding="utf-8")) for path in sorted(DATA.glob("*.json"))
+]
 EMBED_MODEL = "text-embedding-3-small"
 DAILY_LIMIT = 12
 
@@ -35,7 +37,7 @@ def initialize(path):
             "heading, passage, tokenize='porter unicode61')"
         )
         db.execute("BEGIN IMMEDIATE")
-        snapshot = json.dumps([EMBED_MODEL, SOURCE], sort_keys=True)
+        snapshot = json.dumps([EMBED_MODEL, SOURCES], sort_keys=True)
         if db.execute(
             "SELECT 1 FROM manifest WHERE snapshot=?", (snapshot,)
         ).fetchone():
@@ -43,12 +45,13 @@ def initialize(path):
         db.execute("DELETE FROM manifest")
         db.execute("DELETE FROM terms")
         db.execute("DELETE FROM chunks")
-        for chunk in SOURCE["chunks"]:
-            first, last = chunk["lines"]
-            url = f"{SOURCE['source']}#L{first}-L{last}"
-            values = (chunk["id"], chunk["heading"], chunk["text"])
-            db.execute("INSERT INTO chunks VALUES (?,?,?,?,NULL)", (*values, url))
-            db.execute("INSERT INTO terms VALUES (?,?,?)", values)
+        for source in SOURCES:
+            for chunk in source["chunks"]:
+                first, last = chunk["lines"]
+                url = f"{source['source']}#L{first}-L{last}"
+                values = (chunk["id"], chunk["heading"], chunk["text"])
+                db.execute("INSERT INTO chunks VALUES (?,?,?,?,NULL)", (*values, url))
+                db.execute("INSERT INTO terms VALUES (?,?,?)", values)
         db.execute(
             "INSERT INTO manifest VALUES (?,?)",
             (snapshot, datetime.now(timezone.utc).isoformat(timespec="seconds")),

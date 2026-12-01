@@ -1,0 +1,23 @@
+{
+  "id": "SUDO",
+  "title": "sudo(8) · Login shell and target user",
+  "publisher": "Trifecta Tech Foundation and sudo-rs contributors",
+  "url": "https://github.com/trifectatechfoundation/sudo-rs/blob/d403da3ca24f4ffdc675135d771fb0c9944aa81c/docs/man/sudo.8.md",
+  "source": "https://github.com/trifectatechfoundation/sudo-rs/blob/d403da3ca24f4ffdc675135d771fb0c9944aa81c/docs/man/sudo.8.md",
+  "revision": "d403da3ca24f4ffdc675135d771fb0c9944aa81c",
+  "license": "MIT",
+  "license_url": "https://github.com/trifectatechfoundation/sudo-rs/blob/d403da3ca24f4ffdc675135d771fb0c9944aa81c/LICENSE-MIT",
+  "captured": "2026-12-01",
+  "transformation": "Summarized the login-shell and default target-user options. The example assumes the current user already has permission to run the shell through sudo.",
+  "chunks": [
+    {
+      "id": "SUDO-root-shell",
+      "heading": "Open a root login shell from a sudo-authorized user",
+      "lines": [
+        67,
+        148
+      ],
+      "text": "For a user already authorized by the sudo policy, sudo -i starts the target user's login shell. The default target user is root, so running sudo -i without a username opens a root login shell. The shell reads the target user's login startup files."
+    }
+  ]
+}

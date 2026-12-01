@@ -2,7 +2,7 @@
 
 ## Review 2 Linux networking question-answering app
 
-The public app route is `/rag`. The import record at `/rag/import` reads the stored passages and embedding status from SQLite. Startup imports the bundled Ubuntu networking source. The first live question creates the three document vectors. Later questions reuse them.
+The public app route is `/rag`. The import record at `/rag/import` reads the stored passages and embedding status from SQLite. Startup imports the bundled Ubuntu Server and sudo-rs passages. The first live question creates the document vectors. Later questions reuse them.
 
 For local development, put `OPENAI_API_KEY` in the ignored `.env` beside `studio.py` and run `python studio.py run --port 8012`. Open `http://127.0.0.1:8012/rag`. In another terminal, run `python scripts/check_review2.py http://127.0.0.1:8012` to make one real model request and print its checked trace.
 

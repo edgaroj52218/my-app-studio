@@ -29,7 +29,7 @@ def test_repeat_import_preserves_actual_records(client, settings):
     store.initialize(path)
     with closing(store.connect(path)) as db:
         assert store.inventory(db) == before
-    assert len(before["chunks"]) == 3
+    assert len(before["chunks"]) == 5
     assert "NET-gateway" in client.get("/rag/import").text
     assert client.get("/rag/license").text.startswith("Ubuntu Server documentation")
 
@@ -55,7 +55,9 @@ def test_vector_to_generator_wiring_with_fixture(client, monkeypatch):
 
     def fake_embed(texts):
         batch_sizes.append(len(texts))
-        return [[1, 0] if "default gateway" in text.lower() else [0, 1] for text in texts]
+        return [
+            [1, 0] if "default gateway" in text.lower() else [0, 1] for text in texts
+        ]
 
     def fake_generate(question, hit):
         assert question == QUESTION and hit["id"] == "NET-gateway"
@@ -67,4 +69,17 @@ def test_vector_to_generator_wiring_with_fixture(client, monkeypatch):
     for _ in range(2):
         trace = client.post("/api/rag/ask", json={"question": QUESTION}).json()
         assert trace["mode"] == "Vector search" and trace["answer"] == "Fixture output"
-    assert batch_sizes == [3, 1, 1]
+    assert batch_sizes == [5, 1, 1]
+
+
+def test_commands_and_output_render_as_escaped_code(client, monkeypatch):
+    """The HTML view renders the same raw answer that the JSON trace preserves."""
+    sample = "Run `ip route show`.\n\n```bash\nip route show\n```\n\nExample output:\n\n```\ndefault via <gateway>\n```"
+    monkeypatch.setattr(rag, "generate", lambda *_: sample)
+    monkeypatch.setattr(rag, "embed", lambda texts: [[1, 0] for _ in texts])
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-fixture")
+    html = client.post("/rag", data={"question": QUESTION}).text
+    assert "<code>ip route show</code>" in html
+    assert '<pre class="terminal-example"><code>ip route show</code>' in html
+    assert "<code>default via &lt;gateway&gt;</code>" in html
+    assert "```" not in html

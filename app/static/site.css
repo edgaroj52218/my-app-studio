@@ -42,3 +42,7 @@ h3{font-size:1.3rem;line-height:1.3;margin:0 0 14px;letter-spacing:-.025em}
 .suggestions button { display: block; margin: .4rem 0; padding: .5rem .8rem; text-align: left; font: inherit; color: var(--accent); background: var(--surface); border: 1px solid var(--accent); border-radius: 5px; }
 .answer-text { white-space: pre-line; overflow-wrap: anywhere; }
 .project-outline article p + p { margin-top: 1rem; }
+
+.terminal-example { background: var(--ink); color: var(--paper); padding: 1rem; border-radius: 6px; overflow-x: auto; line-height: 1.5; }
+.terminal-example code { white-space: pre; }
+.answer-text code { background: var(--surface); padding: .1em .3em; border: 1px solid var(--line); border-radius: 3px; }
