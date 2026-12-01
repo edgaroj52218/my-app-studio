@@ -96,6 +96,8 @@ def run(args):
         "--port",
         str(args.port),
     ]
+    if (ROOT / ".env").is_file():
+        command.extend(["--env-file", str(ROOT / ".env")])
     if not args.plain:
         command.extend(["--reload", "--reload-dir", "app"])
     print(f"Open {url}", flush=True)

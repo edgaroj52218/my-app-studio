@@ -44,6 +44,7 @@ def server(tmp_path_factory):
         APP_SECRET="disposable-browser-test-key-" + uuid.uuid4().hex,
         STUDIO_LIVE_RELOAD="0",
     )
+    environment.pop("OPENAI_API_KEY", None)
     with (directory / "server.log").open("w") as output:
         process = subprocess.Popen(
             [
@@ -97,15 +98,44 @@ def test_homepage_keyboard_and_mobile_layout(page, server):
     expect(page.locator("#main")).to_be_focused()
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    assert (
-        page.locator(".button").evaluate(
-            "element => element.getBoundingClientRect().height"
+    buttons = page.locator(".button")
+    expect(page.get_by_role("link", name="Explore my work")).to_be_visible()
+    expect(page.get_by_role("link", name="View my Resume")).to_be_visible()
+    for button in buttons.all():
+        assert (
+            button.evaluate("element => element.getBoundingClientRect().height") >= 44
         )
-        >= 44
-    )
     assert page.get_by_role("navigation", name="Main navigation").is_visible()
     if LEVEL >= 1:
         expect(page.get_by_text("Your Project", exact=True)).to_have_count(0)
+
+
+def test_review2_visit_case_study_and_source(page, server):
+    """Follow the public project links and submit the keyless question form."""
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(server.url)
+    page.get_by_role("link", name="Explore my work").click()
+    page.get_by_role("link", name="Read my contribution").click()
+    expect(page.get_by_role("heading", name="My contribution")).to_be_visible()
+    page.get_by_role("link", name="Linux Q&A").click()
+    textbox = page.get_by_role("textbox", name="Your Linux networking question")
+    expect(textbox).to_have_value("")
+    suggestions = page.get_by_role("group", name="Suggested questions")
+    buttons = suggestions.get_by_role("button")
+    expect(buttons).to_have_count(3)
+    for index in (1, 2, 0):
+        choice = buttons.nth(index)
+        choice.click()
+        expect(textbox).to_have_value(choice.inner_text())
+        expect(textbox).to_be_focused()
+        expect(page.get_by_role("heading", name="Answer", exact=True)).to_have_count(0)
+    textbox.fill("How do I see the default gateway?")
+    page.get_by_role("button", name="Ask question").click()
+    expect(textbox).to_have_value("How do I see the default gateway?")
+    expect(page.get_by_role("status")).to_contain_text("Model generation is pending")
+    page.get_by_role("link", name="NET-gateway", exact=True).click()
+    expect(page.locator("#NET-gateway blockquote")).to_contain_text("ip route show")
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 
 def test_current_lesson_browser_journey(page, server):

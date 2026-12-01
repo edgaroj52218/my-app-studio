@@ -1,5 +1,15 @@
 # Deploy the portfolio and move the Practical Test to proof
 
+## Review 2 Linux networking question-answering app
+
+The public app route is `/rag`. The import record at `/rag/import` reads the stored passages and embedding status from SQLite. Startup imports the bundled Ubuntu Server and sudo-rs passages. The first live question creates the document vectors. Later questions reuse them.
+
+For local development, put `OPENAI_API_KEY` in the ignored `.env` beside `studio.py` and run `python studio.py run --port 8012`. Open `http://127.0.0.1:8012/rag`. In another terminal, run `python scripts/check_review2.py http://127.0.0.1:8012` to make one real model request and print its checked trace.
+
+For the existing deployment, add the key privately to `/opt/app-studio/app.env` on the Droplet. Compose reads this file when it creates the app container. Keep the existing settings in it. After the normal release, run `python scripts/check_review2.py https://edgarstevenojeda.site` to check the public endpoint. The optional `--save FILE` writes a receipt. Use a different filename for each environment.
+
+Without a key the app shows keyword matches and explicitly labels generation as pending. With a key the public demo allows 12 model-enabled requests per UTC day across all visitors. The limit and stored vectors live on the existing persistent volume.
+
 The FastAPI portfolio serves `edgarstevenojeda.site`. The existing Practical Test production container serves `proof.edgarstevenojeda.site`. QA keeps its existing hostname. The commands below assume the server layout from the Practical Test repository. Use a root shell on the Droplet for server commands.
 
 ## Prepare the Droplet

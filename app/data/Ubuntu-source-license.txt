@@ -1,0 +1,7 @@
+Ubuntu Server documentation: Configuring networks and Firewall
+Canonical and Ubuntu Server documentation contributors.
+Source: https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/explanation/networking/configuring-networks.md
+Documentation licensing: https://help.ubuntu.com/legal.html
+Firewall source: https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/how-to/security/firewalls.md
+Creative Commons Attribution-ShareAlike 4.0 International: https://creativecommons.org/licenses/by-sa/4.0/
+The selected and reformatted passages are shared under the same license.
