@@ -1,160 +1,141 @@
-# IS373 App Studio
+# Edgar Steven Ojeda — IT Portfolio
 
-**Build a small web application with an AI coach—and understand why it works.**
-Start with a working, neutral FastAPI page. Give it a brand, add accounts, then
-enforce member/admin permissions. Each lesson ends with a visible result, actual
-checks and a short GitHub record. Your decisions are still pending in this template.
+My personal portfolio and FastAPI application, developed for IS373 at NJIT. The
+site presents my work in technical support, Linux systems, networking, and
+application development for employers reviewing my projects.
 
-This follows the [Server Studio](https://github.com/kaw393939/373_hosting).
-For the hosted portfolio and Practical Test domain move, see the [deployment guide](deploy/README.md).
-That repository owns your server and proxy; this one owns your application.
-Start locally here. Deployment into your existing server is a later agreed step.
+[Portfolio](https://edgarstevenojeda.site)
+[GitHub repository](https://github.com/edgaroj52218/my-app-studio)
+[Issues and feedback](https://github.com/edgaroj52218/my-app-studio/issues)
 
-## Start here · on your laptop
+## About the project
 
-Work only to the first checkpoint for now. The later sections are references
-for the coach to introduce when you need them.
+I am an Information Technology senior at NJIT, expecting to graduate in May 2027.
+This portfolio focuses on how I approach technical problems, with project
+explanations organized around the problem, approach, and result. The interface
+uses a navy and teal palette, an original ESO initials mark, and responsive
+layouts for desktop and mobile screens.
 
-1. Sign into GitHub, then on [this template](https://github.com/kaw393939/is373-app-studio), choose
-   **Use this template → Create a new repository**. Create a public copy named
-   `my-app-studio` in your own account; leave **Include all branches** off.
-   Wait until your copy shows its README and files.
-2. Use your usual class terminal and GitHub SSH setup. Replace `YOUR-USERNAME`,
-   then run one command at a time:
+The application includes:
 
-   ```sh
-   git clone git@github.com:YOUR-USERNAME/my-app-studio.git
-   cd my-app-studio
-   pwd
-   git remote -v
-   ```
+- **Personal portfolio:** background, selected projects, and a résumé section.
+  - **IT490 Systems Integration:** a project page describing my contributions to UFW firewall configuration and PHP session authentication in a four-VM team application using RabbitMQ.
+- **Linux Networking Assistant:** a question-and-answer interface that retrieves passages from bundled Ubuntu Server and sudo-rs documentation and links back to the source evidence.
+- **Member accounts:** signup, login, a private dashboard, and logout.
+- **Admin permissions:** protected browser and API routes that check the user's current role on the server. New accounts are members; admin access is assigned through a trusted terminal command.
 
-   An empty clone can mean GitHub is still making the copy. Wait for its files
-   to appear, then run `git pull --ff-only origin main` inside the clone. Ask your
-   coach for help; do not invent missing project files.
+The Linux Networking Assistant remains a work in progress. The portfolio labels
+its deployment case study as in progress as well.
 
-3. Open this cloned folder as a **local project** in ChatGPT desktop/Codex or an
-   AI agent that can read/edit local files and run terminal commands. Browser
-   control is useful for review; browser access alone is insufficient. VS Code
-   is optional. Start one chat:
+## Technology
 
-   > Read README.md, AGENTS.md, SPEC.md and LEARNING.md. Confirm my folder and SSH remote, help me run setup, then guide me through APP-001 one small step at a time. Wait for my decisions, predictions and browser observations; do not invent my answers or complete all lessons at once.
+- Python 3.12+, FastAPI, and Uvicorn
+- Jinja2 templates, CSS, and JavaScript
+- SQLite for account/session data and the assistant's source index
+- Password hashing, signed expiring JWTs in HttpOnly cookies, CSRF protection,
+  and server-side session revocation
+- Optional OpenAI embeddings and answer generation for the Linux assistant
+- Black, Pylint, pytest, and Playwright/Chromium for automated checks
+- GitHub Actions for Linux and Windows checks, with Docker deployment support
 
-4. Let the connected coach check Python **3.12+**, run `python3 studio.py setup`
-   and help with actual errors. It prepares the environment, quality tools and
-   Chromium. You do not need Node, local Docker, an IDE extension or another agent CLI.
-   On Windows, if your class Python command is `python`, the coach confirms its
-   version and uses it in place of `python3` below; no second Python install is needed.
+## Run locally
 
-5. In your original terminal, still in this clone, run:
+Use Python 3.12 or later. For a fresh copy of this repository:
 
-   ```sh
-   python3 studio.py run
-   ```
+```sh
+git clone git@github.com:edgaroj52218/my-app-studio.git
+cd my-app-studio
+python studio.py setup
+python studio.py run
+```
 
-   Open the address printed by the server, normally `http://127.0.0.1:8000`.
-   Leave this terminal running; the agent uses its separate project terminal.
+If you already have this folder and its environment prepared, run
+`python studio.py run` from the existing clone. On systems where Python is
+invoked as `python3`, use that command instead of `python`.
 
-**First checkpoint:** you can see the neutral page and tell the coach one thing
-you notice. Accounts and roles are deliberately unfinished; this is a starting
-point, not a failed installation.
+Setup creates a local `.venv`, installs the pinned dependencies, and installs
+Chromium for browser checks. No Node setup or local Docker installation is
+needed to run the app.
 
-Saved Python changes restart the development app. Saved template, CSS and
-JavaScript changes refresh the browser automatically. Unsaved edits do not
-appear. A refresh can clear an unsent form. Press **Ctrl+C** in the running
-terminal to stop it. For a plain preview, stop first and use
-`python3 studio.py run --plain`. Refresh after template/CSS edits; after Python
-edits, stop and restart the app too.
-If the port is occupied, let the coach identify your earlier server or use
-`python3 studio.py run --port 8001` and its printed address. Do not stop unrelated programs.
+Open the address printed in the terminal, normally [http://127.0.0.1:8000](http://127.0.0.1:8000). Leave the terminal running and use **Ctrl + c** to stop the app.
 
-These commands run Python locally. GitHub Pages cannot run this FastAPI app.
-Keep credentials, local SQLite files and signing keys out of Git and the chat.
-Use throwaway local test accounts, not a password you use elsewhere.
+Saved Python changes restart the development app. Saved template, CSS, and JavaScript changes refresh the browser automatically. For a preview without automatic reload, use `python studio.py run --plain`; refresh after template or CSS edits, and restart the app after Python edits. If the default port is busy, use `python studio.py run --port 8001` and open its printed address.
 
-## Three small lessons
+## Explore the application
 
-Follow **Try → Decide → Build → Check → Keep** in the same chat. Finish one
-lesson before starting the next; the coach reveals the next small action.
+| Route | Purpose |
+|---|---|
+| `/` | Public portfolio, selected projects, and résumé section |
+| `/projects/it490` | IT490 team project and my contribution |
+| `/rag` | Linux Networking Assistant |
+| `/rag/import` | Imported source passages, citations, and embedding status |
+| `/signup` and `/login` | Member registration and sign-in |
+| `/dashboard` | Private member dashboard |
+| `/admin` and `/api/admin` | Admin-only page and API |
+| `/docs` | Application API map |
+| `/health` | Application health response |
 
-| Lesson | What you make | What you learn to explain |
-|---|---|---|
-| [APP-001 · Homepage](docs/lessons/01-homepage.md) | A branded FastAPI homepage and shared styles | How your choices serve a visitor, and what a check proves |
-| [APP-002 · Accounts](docs/lessons/02-accounts.md) | Signup, login, a private dashboard and logout | How REST requests, hashed passwords and JWT sessions fit together |
-| [APP-003 · Roles](docs/lessons/03-roles.md) | Member/admin access enforced on the server | Why a hidden button is insufficient and how a denied request proves a boundary |
+Use throwaway accounts for local testing. To promote an existing local test account, run this in another terminal in the same clone:
 
-Use your IS117 brand if it fits. Otherwise a name, visitor need, promise and one
-brand archetype are enough; you are not repeating the whole branding assignment.
-An archetype describes the brand's recurring character, not a customer stereotype.
+```sh
+python studio.py user role YOUR-TEST-USERNAME --role admin
+```
 
-For each lesson, agree a short scope, open **one issue in your own repository**,
-work on its feature branch and review its PR. The agent builds, tests and reviews
-first. You interpret one actual check, try the browser and decide whether to
-keep or revise. You may adopt an AI suggestion; a short reason is enough.
-“Yes” can approve a proposal, but it is not a prediction or browser observation.
+Use `--role member` to change it back. The server checks the current role on the next protected request, including for an existing session.
 
-The coach keeps agreed decisions and evidence links in [SPEC.md](SPEC.md), and
-a short AI-drafted summary of your contributions and help in
-[LEARNING.md](LEARNING.md). The summary is not a transcript or grade and may be
-public: review, correct or remove excerpts **before commit/push**. Missing
-answers stay pending. Timestamps and closed issues show recorded activity;
-they do not establish authorship or understanding.
+## Linux Networking Assistant
 
-**Returning later:** reopen this same clone/chat. Ask the coach to read SPEC and
-LEARNING and resume the newest unfinished stage. Its status checks the current
-revision; older issues/PRs preserve the earlier completed work. Reuse a running server, or run
-`python3 studio.py run` again. You normally do not clone or install again.
+The assistant imports the bundled documentation into a separate SQLite index at startup. Without an API key, it provides a labeled keyword-search preview and does not generate an answer.
 
-## Prepared checks and progress
+To enable vector retrieval and generated answers locally, add `OPENAI_API_KEY` to the ignored `.env` file beside `studio.py`, then restart the app. The current implementation uses `text-embedding-3-small` for embeddings and `gpt-4o-mini` for answers. Document vectors are created on demand and reused. The app limits model-enabled requests to 12 per UTC day across all visitors to that instance, then falls back to keyword search.
 
-`python3 studio.py check` runs Black, Pylint, pytest and real Chromium journeys
-for the foundation and stages marked implemented. On a fresh template it checks
-the foundation only; a green baseline does not mean accounts already work.
+The answer view displays the retrieved passage and source citation. A low retrieval score or insufficient evidence can result in no generated answer.
 
-The coach runs `python3 studio.py check --lesson APP-001` for the current lesson's
-cumulative acceptance checks. Unfinished lessons should fail these checks.
-After the agreed implementation passes, the coach updates
-`studio.json`'s `implemented_through` to that stage so CI keeps testing it, then
-reruns the normal full check because the declaration changed.
-Never raise that marker in place of implementing the feature, remove a failing
-contract or weaken a check to get a pass. `check --fast` omits real-browser work;
-it is useful while fixing a problem, but is not the full completion check.
+## Checks
 
-Positive/negative describe **cases**, such as a correct password and a wrong
-one. Unit/integration/E2E describe **levels**: one function, joined app/database
-parts, or a complete browser journey. Passing assertions establish their tested
-behavior, not a guarantee against every defect or a security certification.
+Run the full local check:
 
-The coach uses `python3 studio.py issue --lesson APP-001 --open` to open the
-prepared GitHub form; without `--open` it prints the URL. After you create the
-issue, it records the actual URL with `--url`; `--pr` records the actual PR.
-No extra GitHub CLI is required. Template copies do not inherit instructor issues.
-CI prepares clean environments. Wait for both `check` and `windows` in the PR;
-after merging, wait for its main-branch checks before checking progress. Pending
-CI is a wait, not a reason to clone again or rebuild the feature.
-`python3 studio.py status --lesson APP-001` names the next recorded checkpoint;
-it neither grades nor performs a merge or issue closure. It checks whether a
-record is present, not whether its reasoning is correct. The coach must leave
-missing explanations pending rather than filling them with an approval like “yes.”
-On a shared class network, GitHub's API limit can leave status unverified even
-when the signed-in browser works. Ask the coach to inspect the real issue, PR
-and CI through an authenticated connector/browser; do not paste tokens or treat
-that access limit as an application failure.
+```sh
+python studio.py check
+```
 
-## Worked examples · when useful
+This runs Black, Pylint, pytest, cumulative lesson contracts through the stage recorded in `studio.json`, and real Chromium browser journeys. The current marker is APP-003, covering the homepage, accounts, and role permissions.
 
-The instructor's cumulative [homepage](https://github.com/kaw393939/is373-app-studio/tree/reference/app-001),
-[accounts](https://github.com/kaw393939/is373-app-studio/tree/reference/app-002) and
-[roles](https://github.com/kaw393939/is373-app-studio/tree/reference/app-003)
-branches show **one possible solution**, not your chosen brand or your learning
-record. Ask your coach to compare one relevant part when you need an example.
-Browse them upstream; do not check them out over your work or copy their completed
-evidence. Your template copy uses `main`, which keeps the student starting point.
+`python studio.py check --fast` omits browser journeys and is only a partial check. GitHub Actions also runs the full command on Linux and Windows.
 
-[Security notes and primary sources](docs/security.md) explain the relevant
-protections when the accounts and roles lessons reach them. No production
-deployment, password recovery, email verification, payment system or extra
-application feature is required in these three lessons.
+For a separate live-model check, start the app with its API key configured and run:
 
-[Instructor orientation and evaluation records](docs/instructor.md) are optional
-background; students start with this README.
+```sh
+python scripts/check_review2.py http://127.0.0.1:8000
+```
+
+This sends one real question to the running assistant and checks its retrieval, citation, and generated answer. It uses the configured API account and counts against the app's daily model-request limit; the normal automated checks use mocked provider responses instead.
+
+## Repository guide
+
+| Path | Contents |
+|---|---|
+| `app/` | Application routes, branding, security, database, and retrieval logic |
+| `app/templates/` and `app/static/` | Page templates, styles, scripts, and portfolio assets |
+| `app/data/` | Bundled source passages and license records for the assistant |
+| `tests/` and `contracts/` | Automated tests and cumulative lesson requirements |
+| `studio.py` and `studio_tools/` | Setup, development server, checks, and progress tools |
+| `scripts/check_review2.py` | Live Linux assistant evaluation |
+| `deploy/` and `Dockerfile` | Container deployment configuration and instructions |
+
+## Project records and deployment
+
+[SPEC.md](SPEC.md) records the original lesson decisions and evidence links.
+
+[LEARNING.md](LEARNING.md) contains reviewed, AI-drafted summaries of learner contributions and assistance. These are development records; the application source and current checks establish the implemented behavior.
+
+This repository owns the FastAPI application. Hosting, proxy, and domain management are handled separately. See the [deployment guide](deploy/README.md) for the existing Docker/Traefik setup and the Practical Test site at [proof.edgarstevenojeda.site](https://proof.edgarstevenojeda.site). GitHub Pages cannot run this Python application.
+
+Keep API keys, signing secrets, local SQLite databases, and virtual environments out of Git. The project's ignore rules cover the standard local runtime files.
+See the [security notes](docs/security.md) for the account and session design.
+
+## Credits
+
+Adapted from [IS373 App Studio](https://github.com/kaw393939/is373-app-studio)
+for my NJIT coursework, with AI assistance during development and documentation.
+The original lesson guides remain available in [docs/lessons](docs/lessons).
