@@ -59,7 +59,8 @@ Setup creates a local `.venv`, installs the pinned dependencies, and installs
 Chromium for browser checks. No Node setup or local Docker installation is
 needed to run the app.
 
-Open the address printed in the terminal, normally [http://127.0.0.1:8000](http://127.0.0.1:8000). Leave the terminal running and use **Ctrl + c** to stop the app.
+Open the address printed in the terminal, normally [http://127.0.0.1:8000](http://127.0.0.1:8000). 
+Leave the terminal running and use **Ctrl + c** to stop the app.
 
 Saved Python changes restart the development app. Saved template, CSS, and JavaScript changes refresh the browser automatically. For a preview without automatic reload, use `python studio.py run --plain`; refresh after template or CSS edits, and restart the app after Python edits. If the default port is busy, use `python studio.py run --port 8001` and open its printed address.
 
