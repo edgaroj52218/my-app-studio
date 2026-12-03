@@ -5,7 +5,9 @@ site presents my work in technical support, Linux systems, networking, and
 application development for employers reviewing my projects.
 
 [Portfolio](https://edgarstevenojeda.site)
+
 [GitHub repository](https://github.com/edgaroj52218/my-app-studio)
+
 [Issues and feedback](https://github.com/edgaroj52218/my-app-studio/issues)
 
 ## About the project
