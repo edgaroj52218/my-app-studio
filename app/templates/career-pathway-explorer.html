@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Career Pathway Explorer · {{ brand.name }}{% endblock %}
+{% block content %}
+<article class="review-page">
+  <a href="/#projects">Back to projects</a>
+  <header>
+    <p class="eyebrow">Edgar Ojeda · NJIT IS373 · Group Content System</p>
+    <h1>Career Pathway Explorer</h1>
+    <p>An IT student might enjoy fixing computers and helping people but be unsure which jobs involve both. Our team built a search that takes a short description of a student’s interests and returns up to three career options with a reason and a source to check.</p>
+    <p><a class="button" href="https://pathways.mohammedhammoudeh.duckdns.org/">Try the hosted system</a> · <a href="https://github.com/edgaroj52218/is373-group-content-system">View the team’s code</a></p>
+  </header>
+
+  <h2>One result a student can use</h2>
+  <ol>
+    <li>Search <strong>fixing computers and helping people</strong>. In Fangze Wang’s December 9 hosted check, one result came back: <strong>IT Support / Computer user support specialist</strong>. Its explanation pointed to the pathway’s skills section.</li>
+    <li>Open the linked Bureau of Labor Statistics handbook, then find <strong>Important Qualities</strong> under <strong>How to Become One</strong>. The BLS describes listening to users, explaining technical fixes clearly, and solving computer problems. <a href="https://www.bls.gov/ooh/computer-and-information-technology/computer-support-specialists.htm#tab-4">Open the source section</a>.</li>
+    <li>If those tasks appeal to the student, they have a job title to use when looking for internships. I’d pause if the reason depended on a single shared word or the cited section failed to support the claim. A specific internship still calls for checking that employer’s job description.</li>
+  </ol>
+  <p><a href="https://github.com/edgaroj52218/is373-group-content-system#hosted-verification">December 9 hosted check</a></p>
+
+  <h2>How the source reaches the result</h2>
+  <p>We registered the BLS handbook as <code>BLS-OOH-CSS</code> and cited it in the IT Support pathway. BLS permits reuse of its public-domain text and asks for attribution. I recorded myself as the reviewer and marked Mohamad’s pathway published in Git. The importer checks source IDs and publication metadata, then saves the sections, citations, and search vectors in SQLite. The API searches published pathways and sends the result, explanation, and source links to the student interface.</p>
+  <p><a href="https://www.bls.gov/bls/linksite.htm">BLS reuse policy</a> · <a href="https://github.com/edgaroj52218/is373-group-content-system/blob/main/sources/manifest.json">Source register</a> · <a href="https://github.com/edgaroj52218/is373-group-content-system/blob/main/pathways/it-support.md">Reviewed IT Support pathway</a></p>
+  <p>We chose TF-IDF because the collection was small and word overlap gave us a way to inspect why a section matched. The app converts the query and each section to weighted word vectors, compares them using cosine similarity, and ranks each pathway by its best-matching section. Dense embeddings could help with paraphrases and would need their own evaluation. A graph would support browsing relationships between skills and careers, but would require curating those relationships and mapping free-text queries to them.</p>
+  <p><a href="https://github.com/edgaroj52218/is373-group-content-system/blob/main/app/pathways.py">Importer and matching code</a></p>
+
+  <h2>What I built and checked</h2>
+  <p>I built the student interest form, result explanations, source links, and empty and error states. I also drafted the network and systems administration and software development pathways. An AI-assisted Chromium check used simulated responses to check keyboard submission and link focus, a 360px viewport, no results, a failed request, and invalid links.</p>
+  <p><a href="https://github.com/edgaroj52218/is373-group-content-system/pull/3">My contribution</a> · <a href="https://github.com/edgaroj52218/is373-group-content-system/blob/main/career-pathway/checks.md">Prototype check record</a></p>
+  <p>When I reviewed and published the IT Support pathway in Git, I updated the test fixtures to set draft and published status explicitly. This kept the draft-exclusion check meaningful after the real pathway changed status. The commit records 10 passing local tests.</p>
+  <p><a href="https://github.com/edgaroj52218/is373-group-content-system/pull/1">IT Support review</a> · <a href="https://github.com/edgaroj52218/is373-group-content-system/commit/821442a7eb858d5f5e7b69de1ae87111058ed09e">Fixture change and test record</a></p>
+  <p>Mohamad Hammoudeh built the importer and match API, maintained hosting, and added integration checks for the fields the interface uses. Fangze Wang put together the editorial workflow and tested the hosted search. ChatGPT assisted with the plan, pathway drafts, frontend prototype, isolated checks, and this article.</p>
+  <p><a href="https://github.com/edgaroj52218/is373-group-content-system/pull/4">Frontend integration</a> · <a href="https://github.com/edgaroj52218/is373-group-content-system/pull/2">Editorial workflow</a></p>
+
+  <h2>What changed after peer review</h2>
+  <p>Fangze searched <strong>walking</strong> and got IT Support because the pathway mentions walking someone through a fix. That result had a valid citation and still gave the student a poor recommendation. In my local fix, a match based on a single shared word also needs that word in the pathway’s title or curated tags.</p>
+  <p>On December 10, a retest of local commit <code>08d02d3</code> imported the pathways into a fresh SQLite database. <strong>Walking</strong> and <strong>baking bread</strong> returned zero results. <strong>Fixing computers and helping people</strong> and <strong>helping people troubleshoot computers</strong> each still returned IT Support, with the skills section as the match.</p>
+  <p><a href="https://github.com/edgaroj52218/is373-group-content-system/issues/5">Peer review issue #5</a> · <a href="https://github.com/edgaroj52218/is373-group-content-system/pull/6">Hosted check documentation</a></p>
+  <p>The issue remains open pending integration and a hosted retest. The exact revision imported on the host, a full hosted keyboard and physical-phone check, and the six-reviewed-pathway target also remain open in the team record.</p>
+</article>
+{% endblock %}

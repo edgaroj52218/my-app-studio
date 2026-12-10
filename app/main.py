@@ -92,6 +92,12 @@ def create_app(settings=None):
             request=request, name="it490.html", context={}
         )
 
+    @application.get("/projects/career-pathway-explorer", include_in_schema=False)
+    def career_pathway_explorer(request: Request):
+        return application.state.templates.TemplateResponse(
+            request=request, name="career-pathway-explorer.html", context={}
+        )
+
     @application.get("/health")
     def health():
         return {"status": "ok", "mode": settings.mode}
