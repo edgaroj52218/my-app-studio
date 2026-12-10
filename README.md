@@ -22,7 +22,7 @@ The application includes:
 
 - **Personal portfolio:** background, selected projects, and a résumé section.
   - **IT490 Systems Integration:** a project page describing my contributions to UFW firewall configuration and PHP session authentication in a four-VM team application using RabbitMQ.
-- **Linux Networking Assistant:** a question-and-answer interface that retrieves passages from bundled Ubuntu Server and sudo-rs documentation and links back to the source evidence.
+- **Linux Networking Assistant:** a chat for Ubuntu networking questions and follow-ups, with links to the Ubuntu Server and sudo-rs passages behind each reply.
 - **Member accounts:** signup, login, a private dashboard, and logout.
 - **Admin permissions:** protected browser and API routes that check the user's current role on the server. New accounts are members; admin access is assigned through a trusted terminal command.
 
@@ -89,6 +89,8 @@ Use `--role member` to change it back. The server checks the current role on the
 ## Linux Networking Assistant
 
 The assistant imports the bundled documentation into a separate SQLite index at startup. Without an API key, it provides a labeled keyword-search preview and does not generate an answer.
+
+Open `/rag` to start a conversation. Each reply keeps its own sources. Follow-ups can use the last three exchanges on the page. New chat or a reload clears the conversation. The application does not store chat transcripts in its database.
 
 To enable vector retrieval and generated answers locally, add `OPENAI_API_KEY` to the ignored `.env` file beside `studio.py`, then restart the app. The current implementation uses `text-embedding-3-small` for embeddings and `gpt-4o-mini` for answers. Document vectors are created on demand and reused. The app limits model-enabled requests to 12 per UTC day across all visitors to that instance, then falls back to keyword search.
 
