@@ -100,7 +100,12 @@ def test_homepage_keyboard_and_mobile_layout(page, server):
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     buttons = page.locator(".button")
     expect(page.get_by_role("link", name="Explore my work")).to_be_visible()
-    expect(page.get_by_role("link", name="View my Resume")).to_be_visible()
+    expect(page.get_by_role("link", name="Contact me on LinkedIn")).to_have_attribute(
+        "href", "https://www.linkedin.com/in/ojedastevenedgar/"
+    )
+    expect(page.get_by_role("link", name="GitHub profile")).to_have_attribute(
+        "href", "https://github.com/edgaroj52218"
+    )
     for button in buttons.all():
         assert (
             button.evaluate("element => element.getBoundingClientRect().height") >= 44
@@ -150,6 +155,11 @@ def test_current_lesson_browser_journey(page, server):
         assert page.request.get(server.url + "/signup").status == 404
         assert page.request.get(server.url + "/not-a-feature").status == 404
         return
+    nav = page.get_by_role("navigation", name="Main navigation")
+    log_in = nav.get_by_role("link", name="Log in", exact=True)
+    member_space = nav.get_by_role("link", name="Member space", exact=True)
+    expect(log_in).to_have_attribute("href", "/login")
+    expect(member_space).to_have_count(0)
     username = "browser_" + uuid.uuid4().hex[:10]
     password = "a disposable browser passphrase"
     page.goto(server.url + "/signup")
@@ -167,6 +177,8 @@ def test_current_lesson_browser_journey(page, server):
     expect(
         page.get_by_role("heading", name="Your member space", exact=True)
     ).to_be_visible()
+    expect(member_space).to_have_attribute("href", "/dashboard")
+    expect(log_in).to_have_count(0)
     cookies = page.context.cookies()
     session = next(cookie for cookie in cookies if cookie["name"] == "studio-session")
     assert session["httpOnly"] and session["sameSite"] == "Lax"
@@ -182,6 +194,8 @@ def test_current_lesson_browser_journey(page, server):
     assert replay.status == 401
     page.goto(server.url + "/dashboard")
     expect(page.get_by_role("heading", name="Log in", exact=True)).to_be_visible()
+    expect(log_in).to_be_visible()
+    expect(member_space).to_have_count(0)
 
 
 def _check_role_boundary(page, server, username):

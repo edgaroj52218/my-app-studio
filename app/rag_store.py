@@ -14,6 +14,7 @@ SOURCES = [
 ]
 EMBED_MODEL = "text-embedding-3-small"
 DAILY_LIMIT = 12
+MIN_SIMILARITY = 0.30
 
 
 def connect(path):
@@ -110,8 +111,8 @@ def cosine(first, second):
     return dot / (math.hypot(*first) * math.hypot(*second))
 
 
-def vector_passage(db, question, embed):
-    """Persist document embeddings once, then rank stored rows against a fresh query."""
+def vector_passages(db, question, embed):
+    """Reuse stored embeddings and return up to three sufficiently similar passages."""
     with db:
         db.execute("BEGIN IMMEDIATE")
         missing = db.execute(
@@ -126,8 +127,9 @@ def vector_passage(db, question, embed):
             )
     query_vector = embed([question])[0]
     db.create_function("similarity", 1, lambda v: cosine(json.loads(v), query_vector))
-    row = db.execute(
+    rows = db.execute(
         "SELECT id,heading,passage,url,similarity(vector) AS score FROM chunks "
-        "ORDER BY score DESC,id LIMIT 1"
-    ).fetchone()
-    return dict(row)
+        "WHERE score >= ? ORDER BY score DESC,id LIMIT 3",
+        (MIN_SIMILARITY,),
+    )
+    return [dict(row) for row in rows]

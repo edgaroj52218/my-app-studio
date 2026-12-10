@@ -1,6 +1,7 @@
 """Review 2 checks. Provider wiring uses a labeled fixture with no API charges."""
 
 from contextlib import closing
+import math
 
 from app import rag_store as store
 from app.features import rag
@@ -12,11 +13,8 @@ def test_homepage_to_case_and_assistant(client):
     assert "Technical Support Specialist" in page and "Network Aide posting" in page
     assert 'href="/projects/it490"' in page and 'href="/rag"' in page
     assert page.count("Résumé") == 1 and "03 / Résumé" in page
-    assert 'href="/static/Edgar_Ojeda_Resume.pdf" target="_blank"' in page
-    pdf = client.get("/static/Edgar_Ojeda_Resume.pdf")
-    assert pdf.status_code == 200 and pdf.content.startswith(b"%PDF-")
-    assert pdf.headers["content-type"] == "application/pdf"
-    assert "attachment" not in pdf.headers.get("content-disposition", "")
+    assert "Edgar_Ojeda_Resume.pdf" not in page
+    assert client.get("/static/Edgar_Ojeda_Resume.pdf").status_code == 404
     assert "Completed project" in client.get("/projects/it490").text
     assert "My contribution" in client.get("/projects/it490").text
     assert QUESTION in client.get("/rag").text
@@ -40,36 +38,98 @@ def test_real_keyword_retrieval_and_missing_evidence(client, monkeypatch):
     assert trace["hit"]["id"] == "NET-gateway"
     assert "ip route show" in trace["hit"]["passage"]
     assert trace["hit"]["url"].endswith("#L217-L229")
+    assert trace["hits"] == [trace["hit"]]
     assert trace["answer"] is None and trace["mode"] == "Keyword preview"
     html = client.post("/rag", data={"question": QUESTION}).text
     assert "Model generation is pending" in html and "NET-gateway" in html
     missing = client.post(
         "/api/rag/ask", json={"question": "Who won Wimbledon?"}
     ).json()
-    assert missing["hit"] is None and missing["answer"] is None
+    assert (
+        missing["hits"] == [] and missing["hit"] is None and missing["answer"] is None
+    )
 
 
-def test_vector_to_generator_wiring_with_fixture(client, monkeypatch):
+def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatch):
+    question = (
+        "How do I inspect the firewall rules, open a sudo shell and find the gateway?"
+    )
+    scores = {
+        "Set up UFW on Ubuntu and inspect the firewall rules": 1.0,
+        "Open a root login shell from a sudo-authorized user": 0.8,
+        "Check the default gateway": 0.30,
+        "List network interfaces": 0.30,
+        "Check an interface address": 0.2999,
+    }
+    expected_ids = ["FW-setup", "SUDO-root-shell", "NET-gateway"]
+    fixture_answer = (
+        "Firewall [FW-setup], sudo [SUDO-root-shell], gateway [NET-gateway]."
+    )
     monkeypatch.setenv("OPENAI_API_KEY", "offline-test-fixture")
     batch_sizes = []
+    prompts = []
 
     def fake_embed(texts):
         batch_sizes.append(len(texts))
-        return [
-            [1, 0] if "default gateway" in text.lower() else [0, 1] for text in texts
-        ]
+        if texts == [question]:
+            return [[1, 0]]
+        matches = [scores[text.splitlines()[0]] for text in texts]
+        return [[score, math.sqrt(1 - score**2)] for score in matches]
 
-    def fake_generate(question, hit):
-        assert question == QUESTION and hit["id"] == "NET-gateway"
-        assert "ip route show" in hit["passage"]
-        return "Fixture output"
+    def fake_provider(endpoint, payload):
+        assert endpoint == "chat/completions"
+        assert "Cite the supporting passage ID" in payload["messages"][0]["content"]
+        prompts.append(payload["messages"][1]["content"])
+        return {"choices": [{"message": {"content": fixture_answer}}]}
 
     monkeypatch.setattr(rag, "embed", fake_embed)
-    monkeypatch.setattr(rag, "generate", fake_generate)
-    for _ in range(2):
-        trace = client.post("/api/rag/ask", json={"question": QUESTION}).json()
-        assert trace["mode"] == "Vector search" and trace["answer"] == "Fixture output"
+    monkeypatch.setattr(rag, "provider", fake_provider)
+    trace = client.post("/api/rag/ask", json={"question": question}).json()
+    html = client.post("/rag", data={"question": question}).text
+
+    assert trace["mode"] == "Vector search" and trace["answer"] == fixture_answer
+    assert [hit["id"] for hit in trace["hits"]] == expected_ids
+    assert [hit["score"] for hit in trace["hits"]] == [1.0, 0.8, 0.30]
+    assert trace["hit"] == trace["hits"][0]
+    assert fixture_answer in html
+    assert prompts[0] == prompts[1]
+    assert prompts[0].splitlines()[0] == f"Question: {question}"
+    assert [
+        line for line in prompts[0].splitlines() if line.startswith("Evidence [")
+    ] == [f"Evidence [{chunk_id}]:" for chunk_id in expected_ids]
+    for hit in trace["hits"]:
+        assert f"Evidence [{hit['id']}]:\n{hit['passage']}" in prompts[0]
+        assert f'href="{hit["url"]}"' in html
+        assert f'cosine similarity {hit["score"]:.3f}' in html
     assert batch_sizes == [5, 1, 1]
+
+
+def test_answer_skips_generation_when_all_similarities_are_below_threshold(
+    tmp_path, monkeypatch
+):
+    question = "Who won Wimbledon?"
+    index = tmp_path / "assistant.sqlite3"
+    store.initialize(index)
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-test-fixture")
+
+    def fake_embed(texts):
+        if texts == [question]:
+            return [[1, 0]]
+        return [[0.2999, math.sqrt(1 - 0.2999**2)] for _ in texts]
+
+    def unexpected_provider_call(*_):
+        raise AssertionError(
+            "Generation must be skipped below the similarity threshold"
+        )
+
+    monkeypatch.setattr(rag, "embed", fake_embed)
+    monkeypatch.setattr(rag, "provider", unexpected_provider_call)
+    result = rag.answer(index, question)
+
+    assert result["mode"] == "Vector search"
+    assert "couldn't find a close enough match" in result["status"]
+    assert result["hits"] == [] and result["hit"] is None
+    assert result["answer"] is None and result["model"] is None
 
 
 def test_commands_and_output_render_as_escaped_code(client, monkeypatch):
