@@ -92,7 +92,7 @@ The assistant imports the bundled documentation into a separate SQLite index at 
 
 To enable vector retrieval and generated answers locally, add `OPENAI_API_KEY` to the ignored `.env` file beside `studio.py`, then restart the app. The current implementation uses `text-embedding-3-small` for embeddings and `gpt-4o-mini` for answers. Document vectors are created on demand and reused. The app limits model-enabled requests to 12 per UTC day across all visitors to that instance, then falls back to keyword search.
 
-The answer view displays the retrieved passage and source citation. A low retrieval score or insufficient evidence can result in no generated answer.
+The answer view displays up to three passages with cosine similarity scores of at least 0.30 and links to the original source lines. If none meets that threshold, the app skips answer generation. The model can also abstain if the retrieved passages contain insufficient evidence.
 
 ## Checks
 

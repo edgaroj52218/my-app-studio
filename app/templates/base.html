@@ -23,8 +23,11 @@
       <a href="/rag">Linux Q&amp;A</a>
       <a href="/#resume">Resume</a>
       {% if features.accounts %}
-        <a href="/dashboard">Member space</a>
-        {% if not current_user %}<a href="/login">Log in</a>{% endif %}
+        {% if current_user %}
+          <a href="/dashboard">Member space</a>
+        {% else %}
+          <a href="/login">Log in</a>
+        {% endif %}
       {% endif %}
       {% if features.roles and current_user and current_user.role == "admin" %}<a href="/admin">Admin</a>{% endif %}
     </nav>
