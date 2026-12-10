@@ -116,30 +116,58 @@ def test_homepage_keyboard_and_mobile_layout(page, server):
 
 
 def test_review2_visit_case_study_and_source(page, server):
-    """Follow the public project links and submit the keyless question form."""
+    """Use the mobile chat, recover a failed send and follow a reply's source."""
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(server.url)
     page.get_by_role("link", name="Explore my work").click()
     page.get_by_role("link", name="Read my contribution").click()
     expect(page.get_by_role("heading", name="My contribution")).to_be_visible()
     page.get_by_role("link", name="Linux Q&A").click()
-    textbox = page.get_by_role("textbox", name="Your Linux networking question")
+    textbox = page.get_by_role("textbox", name="Your message")
     expect(textbox).to_have_value("")
-    suggestions = page.get_by_role("group", name="Suggested questions")
+    suggestions = page.get_by_role("group", name="Start with a question")
     buttons = suggestions.get_by_role("button")
     expect(buttons).to_have_count(3)
     for index in (1, 2, 0):
         choice = buttons.nth(index)
         choice.click()
-        expect(textbox).to_have_value(choice.inner_text())
+        expect(textbox).to_have_value(choice.get_attribute("data-question"))
         expect(textbox).to_be_focused()
-        expect(page.get_by_role("heading", name="Answer", exact=True)).to_have_count(0)
-    textbox.fill("How do I see the default gateway?")
-    page.get_by_role("button", name="Ask question").click()
-    expect(textbox).to_have_value("How do I see the default gateway?")
-    expect(page.get_by_role("status")).to_contain_text("Model generation is pending")
-    page.get_by_role("link", name="NET-gateway", exact=True).click()
-    expect(page.locator("#NET-gateway blockquote")).to_contain_text("ip route show")
+        expect(page.locator(".chat-turn")).to_have_count(0)
+    first = "How do I see the default gateway?"
+    textbox.fill(first)
+    page.get_by_role("button", name="Send").click()
+    turns = page.get_by_role("log").locator(".chat-turn")
+    expect(turns).to_have_count(1)
+    expect(turns.first).to_contain_text(first)
+    expect(turns.first).to_contain_text("Model generation is pending")
+    expect(textbox).to_have_value("")
+    followup = "Can you explain that output?"
+    textbox.fill(followup)
+    page.route("**/rag/chat", lambda route: route.abort(), times=1)
+    textbox.press("Enter")
+    expect(page.get_by_role("alert")).to_be_visible()
+    expect(textbox).to_have_value(followup)
+    expect(turns).to_have_count(1)
+    textbox.press("Enter")
+    expect(turns).to_have_count(2)
+    expect(turns.last).to_contain_text(followup)
+    expect(
+        turns.last.get_by_role("link", name="NET-gateway", exact=True)
+    ).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.get_by_role("link", name="New chat").click()
+    expect(turns).to_have_count(0)
+    expect(suggestions).to_be_visible()
+    textbox.fill(first)
+    textbox.press("Enter")
+    with page.expect_popup() as popup:
+        turns.first.get_by_role("link", name="NET-gateway", exact=True).click()
+    expect(popup.value.locator("#NET-gateway blockquote")).to_contain_text(
+        "ip route show"
+    )
+    popup.value.close()
+    expect(turns).to_have_count(1)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
 
