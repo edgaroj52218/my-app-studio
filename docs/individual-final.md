@@ -1,5 +1,40 @@
 # IS373 Individual Final · evidence audit
 
+## December 18, 2026 · PR #15 review
+
+The portfolio and Ping are consolidated in [draft PR #15][chat]. [Actions for the initial consolidated commit](https://github.com/edgaroj52218/my-app-studio/actions/runs/50235385141) passed on Linux and Windows at `69024b4`. Those jobs predate this correction. Check [the latest PR checks](https://github.com/edgaroj52218/my-app-studio/pull/15/checks) separately. Merge, deployment and a Canvas change remain pending. The last anonymous check on December 18 returned 404 on the three new portfolio paths and found five passages on the host. The intended URL after a verified deployment is [Case studies][final].
+
+### Reproduced regression and correction
+
+Codex reran the December 11 three-action question locally against the 15-passage collection. The whole-question search selected FW-setup, NET-gateway and FW-profiles. SUDO-root-shell scored 0.383 and ranked sixth. It cleared the cutoff but missed the top three. The answer omitted the shell command. The earlier simulated test supplied its own rankings, so it could verify the plumbing without detecting this change in relevance.
+
+The app now embeds two or three recognized independent actions in one batch, keeps the strongest match per action at or above 0.30 and combines repeats. Source cards identify the matched actions. A shared card displays their highest score. Single searches still take the top three. Context-dependent follow-ups and unrecognized phrasing can still produce one search. The [offline regression](../tests/test_ping_evidence.py) replays the ranking problem with synthetic vectors and checks duplicates, unmatched actions, citations, the machine-access warning and retry limits.
+
+### Local live evaluation
+
+The [December 18 record](review/ping-demo-local-2026-12-18.json) includes the earlier incomplete reply and the eight final API responses, scores and import links. Codex ran `python -m scripts.check_routing --live --technical --demo` with live OpenAI calls, temporary SQLite and synthetic questions. These are local results. The hosted quota was untouched.
+
+| Question or task | Top evidence and cosine | Observed result |
+|---|---|---|
+| Next hop without a more specific route | NET-gateway 0.375 | Explained the default route and cited the gateway guide. |
+| Gateway versus source and actual VM | NET-gateway 0.670 | Explained both fields, explicitly stated the access limit and gave a local check. The application can supply that warning. |
+| Upstream DNS | DNS-resolver 0.733 | Used `resolvectl status` and distinguished the local stub from the upstream server without inventing a field label. |
+| SSH snippet precedence | SSH-config 0.733 | Included the qualification for most directives, authorized syntax checking and the limit of that check. |
+| UFW preview | FW-preview 0.864 | Gave the dry-run command. The HTML view adds the sudo permission reminder. |
+| Exact gateway question | NET-gateway 0.675 | Identified `ip route show` and the address after `default via`. |
+| Inspect firewall, open a sudo shell, find gateway | FW-setup 0.567, SUDO-root-shell 0.611, NET-gateway 0.522 | All three commands and IDs appeared with the corresponding step. Scores here are per action. |
+| Who won Wimbledon? | No qualifying hit | Returned no model or answer. |
+
+In an intermediate run the app withheld an unverified gateway draft. Ping now allows one correction using the same evidence if initial generation finishes in under eight seconds. A correction can add a paid generation call within the same daily slot. A rejected answer leaves the sources visible. The tests check that a slow rejection gets no retry. The live record captures the final API output, without individual provider attempts.
+
+The final live run passed all eight checks. The five offline keyword prompts also found their expected passages. Codex replayed the eight saved replies through the local template in Chromium at 320, 390 and 1280 px, verified import targets and action labels, and found no horizontal overflow in the page or chat log. This replay used saved responses and emulated viewport widths.
+
+### Full local checks
+
+Black and Pylint passed on both platforms. The full `python studio.py check` in Linux Docker with Python 3.12 passed 154 foundation, 21 contract and eight Chromium tests (183 total). Local Windows passed 151 foundation, 21 contract and eight Chromium tests (180 total). Two platform cases skipped and Windows denied the temporary symlink in `test_revision_does_not_read_symlinked_private_file` with WinError 1314. That test passed on Linux. Neither the test nor system permissions were changed.
+
+## Original audit and historical evidence
+
 December 17, 2026 · AI-assisted review of local `codex/revise-review` at `217817c` plus the uncommitted article changes. The requested Canvas Individual Final instructions take priority. The [demo guide][demo], [milestones][dates], [portfolio brief][portfolio], [individual brief][rag], [group brief][group] and [technical handout][technical], [quality][quality], [AI use][ai] and [feedback][feedback] guides inform the checks below. Presentation scheduling is separate from submission status.
 
 **Release boundary.** GitHub [main at inspection][main] already had the group article. This checkout was based on the earlier PR #14 merge plus chat work, with a stale local `origin/main`. The public group page has been brought into this checkout and updated. The three individual pages were absent on both revisions. [PR #15][chat] was open with a different head SHA from the local chat commit. Treat the chat and the articles as separate release decisions. No deployment or submission is implied.
@@ -46,9 +81,9 @@ These are Codex checks on **December 17**, separate from the student’s earlier
 | 6 | Changes and stale vectors | Satisfied | [Store](../app/rag_store.py) compares serialized sources plus encoder name. A changed and removed passage fixture rebuilt both indexes, cleared vectors and retained usage. Renaming the encoder also changes the snapshot by inspection. |
 | 7 | Real document and query embeddings | Satisfied | The Dec 17 hosted API used vector search for both questions. The source register showed five stored document vectors. |
 | 8 | Persistent vectors and metadata | Satisfied | SQLite chunks hold vectors as JSON and pinned URLs. The manifest holds the snapshot and import timestamp. [Compose](../deploy/compose.yaml) mounts the runtime volume. A production restart was not performed. |
-| 9 | Retrieval and source-supported generation | Partially satisfied | Real commands supported in saved tests. Dec 11 omitted sudo authorization. Dec 1 UFW example output goes beyond the chunk. The prompt asks for grounding but code does not validate claims. |
+| 9 | Retrieval and source-supported generation | Partially satisfied | Dec 18 recovered all three tasks. The app checks common inline commands and some quoted output labels against the cited text. It cannot verify all claims, prose or code blocks. |
 | 10 | Inspectable citations | Satisfied for checked cases | The UI builds links from retrieved rows. Playwright opened a stored gateway passage. Pinned texts were checked through GitHub. Inline bracketed IDs are generated text, distinct from actual source links. |
-| 11 | Insufficient evidence | Partially satisfied | Zero hits skip generation. The [local live retest][localrouting] avoided the hosted answer’s unsupported VM claim and gave a command to check locally. The model still left its lack of VM access implicit. The page states the limitation directly. |
+| 11 | Insufficient evidence | Partially satisfied | Zero hits skip generation. The [earlier retest][localrouting] left VM access implicit. Recognized current-setting questions now get an explicit limitation and the app withholds detected example IPs for those questions. Other wording can escape detection. |
 | 12 | Vector versus graph | Satisfied | [Research][comparison] considers both. Natural-language commands fit direct comparison of 15 embeddings. A graph needs explicit nodes and relationships, useful for topology questions if real topology exists. |
 | 13 | Keyword versus vector | Satisfied for small comparison | Same questions across the local FTS5 baseline and historical vector runs below. Different dates and versions preclude a controlled performance claim. |
 | 14 | Bounded choices | Satisfied | See top-one versus top-three evidence coverage and task versus character boundaries below. |

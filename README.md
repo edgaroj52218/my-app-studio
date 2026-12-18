@@ -150,6 +150,25 @@ To enable vector retrieval and generated answers locally, add `OPENAI_API_KEY` t
 
 The answer view displays up to three passages with cosine similarity scores of at least 0.30 and links to the original source lines. If none meets that threshold, the app skips answer generation. The model can also abstain if the retrieved passages contain insufficient evidence.
 
+For a list of two or three independent actions that Ping recognizes, it embeds
+the actions together in one API call and takes the best qualifying hit per
+action. Repeated hits share a source card showing the matched actions and
+the highest of their scores. Those scores refer to individual actions.
+Ordinary questions and context-dependent follow-ups keep a single search.
+The split uses English verb and punctuation patterns and can miss other wording.
+Both paths use one daily slot per message.
+
+Before displaying generated text, Ping checks the bracketed source IDs against
+the retrieved set. For separate actions, each selected passage must be cited.
+Ping also checks some quoted output labels and common inline commands against
+the cited text. If an unverified draft comes back in under eight seconds,
+Ping makes at most one additional generation call with the same evidence.
+That can add provider cost within the same daily slot. A second failure or
+a slow unverified draft leaves the guides available without an answer. These
+checks cannot establish the truth of every sentence. For recognized questions
+about current settings, the app supplies a missing machine-access disclaimer
+and withholds replies containing a detected non-loopback example IP.
+
 A question consumes a slot before vector retrieval, even if it fails or finds
 no evidence. Without a key or after the limit, SQLite FTS5 returns at most one
 keyword match without a generated answer. The assistant cannot inspect your VM.
@@ -225,6 +244,15 @@ command for the free keyword check of those five prompts.
 
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.check_routing --technical
+```
+
+For the eight-question local evaluation, the following command uses live
+OpenAI calls and may incur charges. It adds the gateway walkthrough, a
+three-action request and an unsupported sports question. Check the returned
+answers against the cited text as well as inspecting the pass flags.
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.check_routing --technical --demo --live
 ```
 
 ### Check one question against a running app

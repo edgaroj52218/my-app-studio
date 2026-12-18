@@ -42,6 +42,7 @@
       {% for hit in result.hits %}
       <article>
         <h3 class="source-heading">{{ hit.heading }}</h3>
+        {% if hit.matched_parts %}<p>Best match for {{ hit.matched_parts|join(" · ") }}</p>{% endif %}
         <p><a href="/rag/import#{{ hit.id }}" target="_blank" rel="noopener" title="Inspect passage in a new tab">{{ hit.id }}</a>{% if hit.score is defined %} · cosine similarity {{ "%.3f"|format(hit.score) }}{% endif %}</p>
         {{ passage(hit.passage) }}
         <a href="{{ hit.url }}" target="_blank" rel="noopener">Open source lines for {{ hit.id }} in a new tab</a>

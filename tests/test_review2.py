@@ -73,10 +73,22 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
 
     def fake_embed(texts):
         batch_sizes.append(len(texts))
-        if texts == [question]:
-            return [[1, 0]]
-        matches = [scores.get(text.splitlines()[0], 0.1) for text in texts]
-        return [[score, math.sqrt(1 - score**2)] for score in matches]
+        if len(texts) == 3:
+            assert texts == [
+                "inspect the firewall rules",
+                "open a sudo shell",
+                "find the gateway",
+            ]
+            return [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]
+        vectors = []
+        for text in texts:
+            heading = text.splitlines()[0]
+            score = scores.get(heading, 0.1)
+            axis = 0 if "UFW" in heading else 1 if "root login" in heading else 2
+            vector = [0, 0, 0, math.sqrt(1 - score**2)]
+            vector[axis] = score
+            vectors.append(vector)
+        return vectors
 
     def fake_provider(endpoint, payload):
         assert endpoint == "chat/completions"
@@ -103,7 +115,7 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
         assert f"Evidence [{hit['id']}]:\n{hit['passage']}" in prompts[0]
         assert f'href="{hit["url"]}"' in html
         assert f'cosine similarity {hit["score"]:.3f}' in html
-    assert batch_sizes == [15, 1, 1]
+    assert batch_sizes == [15, 3, 3]  # One batched search per request, vectors reused.
 
 
 def test_answer_skips_generation_when_all_similarities_are_below_threshold(
@@ -162,7 +174,8 @@ def test_followup_uses_history_but_only_passages_as_evidence(client, monkeypatch
     def fake_provider(endpoint, payload):
         assert endpoint == "chat/completions"
         prompts.append(payload["messages"])
-        return {"choices": [{"message": {"content": "Read the guide <example>."}}]}
+        reply = "Read the guide <example>. [DNS-cache]"
+        return {"choices": [{"message": {"content": reply}}]}
 
     monkeypatch.setenv("OPENAI_API_KEY", "offline-fixture")
     monkeypatch.setattr(rag, "embed", fake_embed)
