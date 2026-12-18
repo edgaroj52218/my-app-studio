@@ -22,6 +22,23 @@ def test_homepage_to_case_and_assistant(client):
     assert QUESTION in client.get("/rag").text
 
 
+def test_portfolio_project_details_and_intro(client):
+    home = client.get("/").text
+    assert "Completed project" not in home and "Case study in progress" not in home
+    assert "↘" not in home
+    intro = client.get("/rag").text
+    hello = client.post("/rag/chat", json={"question": "Hey Ping!"}).text
+    assert "Ubuntu box" not in intro + hello and "It worked yesterday" not in intro
+    assert "Pong!" in hello
+    case = client.get("/projects/it490").text
+    repo = "https://github.com/kategomezb/Survivalists-IT490"
+    assert f'href="{repo}/pull/3"' in case
+    for detail in ("RabbitMQ", "MongoDB", "four or five stars", "TIDAL artist ID"):
+        assert detail in case
+    for commit in ("59667d8", "999d532", "9d5594b", "5e55853"):
+        assert f'href="{repo}/commit/{commit}' in case
+
+
 def test_repeat_import_preserves_actual_records(client, settings):
     path = settings.database.with_name("linux-networking.sqlite3")
     with closing(store.connect(path)) as db:

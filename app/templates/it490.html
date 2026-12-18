@@ -4,13 +4,25 @@
 <article class="review-page">
   <a href="/projects/case-studies">Back to case studies</a>
   <h1>IT490 Systems Integration</h1>
-  <p class="availability">Completed project</p>
-  <h2>What the team built</h2>
-  <p>Our distributed application ran on four Linux virtual machines. We separated the web frontend, the database backend, the RabbitMQ broker, and the DMZ service. A user request could depend on several machines before a result reached the browser.</p>
+  <p class="availability">Completed project · Survivalists</p>
+  <p class="lede">What happens after a listener gives a song five stars? In Survivalists, our team’s music discovery app, I built the path from a listener’s review to a list of artists they could explore on TIDAL.</p>
+  <p><a href="https://github.com/kategomezb/Survivalists-IT490">Team repository</a> · <a href="https://github.com/kategomezb/Survivalists-IT490/pull/3">My merged review and recommendation work</a></p>
+
   <h2>My contribution</h2>
-  <p>I worked on UFW firewall configuration and PHP session authentication in an Ubuntu and VirtualBox environment. The session work involved passing a session key and checking it through RabbitMQ when the user opened the dashboard.</p>
-  <h2>Evidence</h2>
-  <p>The team repository lists me as a contributor.</p>
-  <p><a href="https://github.com/kategomezb/Survivalists-IT490">Team repository</a> · <a href="https://github.com/kategomezb/Survivalists-IT490/commit/d6c70545994747e160de5467f4f73acfd2f330d8">My PHP dashboard and CSS changes</a></p>
+  <p>Our team split the application across four Ubuntu virtual machines in VirtualBox. The web frontend handled the forms. RabbitMQ carried messages to the backend, which stored reviews in MongoDB. A separate service in the DMZ handled searches against TIDAL.</p>
+  <p>I worked on UFW firewall configuration and the PHP code that connected the dashboard to those services. That gave me two different questions to answer when a listener submitted a review. Could the request reach the backend? And could the backend tell which listener sent it?</p>
+
+  <h2>Connecting a review to the right listener</h2>
+  <p>I added a <a href="https://github.com/kategomezb/Survivalists-IT490/commit/d6c70545994747e160de5467f4f73acfd2f330d8">Leave a Review link to the dashboard</a> and built the <a href="https://github.com/kategomezb/Survivalists-IT490/commit/6f6b993c433ddaf7befd3c011f2bcf421602cc09">review form and star rating control</a>. A listener could select a song, album or artist, rate it from one to five stars and add a comment.</p>
+  <p>My <a href="https://github.com/kategomezb/Survivalists-IT490/commit/59667d802e075db8de049f0b9b215b8e49e4e326">PHP request handler</a> read the team’s existing session cookie and sent the session key and review through RabbitMQ. On the server, I <a href="https://github.com/kategomezb/Survivalists-IT490/commit/999d53201ffd90d9088900a20e6744768fd9ca7b">looked up the account by session key</a>. If the lookup failed, the request stopped there. A match supplied the username I stored with the rating, review text and timestamp.</p>
+
+  <h2>From sample data to TIDAL results</h2>
+  <p>My <a href="https://github.com/kategomezb/Survivalists-IT490/commit/4339f67a2313d25a71d6c0424e9d3af7182c3502">first recommendation prototype</a> used sample genre data. Once the team’s TIDAL connection was available, I <a href="https://github.com/kategomezb/Survivalists-IT490/commit/9d5594be5c1d1ed2f0ed1e2f8b5127917b0c9fc4">rewrote the backend search</a> to use the listener’s own reviews.</p>
+  <ol>
+    <li><strong>Choose what to search.</strong> I started with items rated four or five stars. If none qualified, I used all of the listener’s reviews. With no reviews, the page invited the listener to write one.</li>
+    <li><strong>Combine the results.</strong> I sent each search through RabbitMQ to the DMZ service. Several searches could return the same artist, so I used the TIDAL artist ID to keep one entry per artist.</li>
+    <li><strong>Give the listener a next step.</strong> I sorted the artists by popularity and kept up to ten. My <a href="https://github.com/kategomezb/Survivalists-IT490/commit/5e55853dea9b638a6fda021d41a94cc34540df5b">recommendation cards</a> showed the artist’s name, popularity and a link to listen on TIDAL when one was available.</li>
+  </ol>
+  <p>The listener’s ratings shaped which artists entered the list. TIDAL popularity determined their order. That distinction matters when explaining why a particular artist appeared first.</p>
 </article>
 {% endblock %}
