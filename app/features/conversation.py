@@ -30,7 +30,7 @@ VOICE = (
 SOCIAL = (
     (
         r"(?:hi|hello|hey|howdy|yo|good (?:morning|evening))(?: there| ping)?",
-        "Pong! What’s happening on your Ubuntu box?",
+        "Pong! What's on your mind?",
     ),
     (
         r"(?:who are you|what can you do|help|can you help(?: me)?)",

@@ -99,13 +99,25 @@ def test_homepage_keyboard_and_mobile_layout(page, server):
     page.set_viewport_size({"width": 390, "height": 844})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     buttons = page.locator(".button")
-    expect(page.get_by_role("link", name="Explore my work")).to_be_visible()
-    expect(page.get_by_role("link", name="Contact me on LinkedIn")).to_have_attribute(
+    explore = page.get_by_role("link", name="Explore my Work.", exact=True)
+    expect(explore).to_be_visible()
+    expect(explore).to_have_text("Explore my Work.")
+    expect(explore).to_have_attribute("href", "#projects")
+    profiles = page.locator("#resume .button")
+    expect(profiles).to_have_text(["LinkedIn", "GitHub profile"])
+    expect(profiles.first).to_have_attribute(
         "href", "https://www.linkedin.com/in/ojedastevenedgar/"
     )
-    expect(page.get_by_role("link", name="GitHub profile")).to_have_attribute(
-        "href", "https://github.com/edgaroj52218"
-    )
+    expect(profiles.last).to_have_attribute("href", "https://github.com/edgaroj52218")
+    for width in (320, 651, 1280, 390):
+        page.set_viewport_size({"width": width, "height": 844})
+        # The skip link can still be scrolling. Measure both in the same frame.
+        left, right = profiles.evaluate_all(
+            "links => links.map(link => link.getBoundingClientRect().toJSON())"
+        )
+        assert left["y"] == right["y"]
+        assert left["x"] + left["width"] < right["x"]
+        assert right["x"] + right["width"] <= width
     for button in buttons.all():
         assert (
             button.evaluate("element => element.getBoundingClientRect().height") >= 44
@@ -166,7 +178,7 @@ def test_review2_visit_case_study_and_source(page, server):
     """Use the mobile chat, recover a failed send and follow a reply's source."""
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(server.url)
-    page.get_by_role("link", name="Explore my work").click()
+    page.get_by_role("link", name="Explore my Work.", exact=True).click()
     page.get_by_role("link", name="Read my contribution").click()
     expect(page.get_by_role("heading", name="My contribution")).to_be_visible()
     page.get_by_role("link", name="Linux chat").click()
@@ -176,6 +188,10 @@ def test_review2_visit_case_study_and_source(page, server):
     menu = page.get_by_text("Need a starting point?")
     expect(suggestions).to_be_hidden()
     expect(page.get_by_role("heading", name="Ping")).to_be_visible()
+    expect(page.locator(".welcome p")).to_have_text(
+        "Hey, I'm Ping, Your Linux Networking Assistant! I get weirdly excited "
+        "when a packet finds its way home. What's on your mind?"
+    )
     buttons = suggestions.get_by_role("button")
     for index in (1, 2, 3, 4, 5, 0):
         menu.click()
