@@ -1,0 +1,232 @@
+{
+  "environment": "Local FastAPI TestClient with temporary SQLite",
+  "source_fingerprint": "dde0d9b6e70df23896d668930af42dc254d47ec59881c995110d41381f940ee8",
+  "live_requested": true,
+  "embedding_model": "text-embedding-3-small",
+  "min_similarity": 0.3,
+  "checks": [
+    {
+      "question": "Which next hop does traffic use when no more specific path matches?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "heading": "Check the default gateway",
+          "passage": "Routing note: A default route provides a fallback path for traffic when no more specific route matches the destination. In a default route with a gateway, the next hop is the router after `via`. The `src` field gives the preferred local source address for that route. To identify the current gateway, check the machine's own `ip route show` output. The following addresses are examples only.\n\nGuide example:\nYou can also use the `ip` command to verify your default gateway configuration:\n\nip route show\n\ndefault via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100\n10.102.66.0/24 dev eth0 proto kernel scope link src 10.102.66.200\n10.102.66.1 dev eth0 proto dhcp scope link src 10.102.66.200 metric 100",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234",
+          "score": 0.3745863353059306,
+          "references": [
+            {
+              "title": "RFC 1812 §5.2.4.3 · Longest match and default routes",
+              "url": "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3"
+            },
+            {
+              "title": "Linux ip-route(8) · via and src",
+              "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html#DESCRIPTION"
+            }
+          ]
+        }
+      ],
+      "answer": "When no more specific path matches, traffic uses the default route, which provides a fallback path. The next hop for this default route is specified by the gateway address that follows `via`. \n\nTo identify the current gateway, you can use the following command:\n\n```bash\nip route show\n```\n\nThis command will display the routing table, including the default route and its associated gateway. For example, the output might look like this:\n\n```\ndefault via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100\n10.102.66.0/24 dev eth0 proto kernel scope link src 10.102.66.200\n10.102.66.1 dev eth0 proto dhcp scope link src 10.102.66.200 metric 100\n```\n\nIn this example, the next hop for the default route is `10.102.66.1` [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-17T23:37:12-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway"
+      ]
+    },
+    {
+      "question": "How does the gateway address differ from the source address in the example default route, and which gateway is my VM using right now?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "heading": "Check the default gateway",
+          "passage": "Routing note: A default route provides a fallback path for traffic when no more specific route matches the destination. In a default route with a gateway, the next hop is the router after `via`. The `src` field gives the preferred local source address for that route. To identify the current gateway, check the machine's own `ip route show` output. The following addresses are examples only.\n\nGuide example:\nYou can also use the `ip` command to verify your default gateway configuration:\n\nip route show\n\ndefault via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100\n10.102.66.0/24 dev eth0 proto kernel scope link src 10.102.66.200\n10.102.66.1 dev eth0 proto dhcp scope link src 10.102.66.200 metric 100",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234",
+          "score": 0.6700172974098572,
+          "references": [
+            {
+              "title": "RFC 1812 §5.2.4.3 · Longest match and default routes",
+              "url": "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3"
+            },
+            {
+              "title": "Linux ip-route(8) · via and src",
+              "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html#DESCRIPTION"
+            }
+          ]
+        },
+        {
+          "id": "NET-netplan",
+          "heading": "Inspect Netplan state, DHCP addresses, DNS and routes",
+          "passage": "For a combined view of network state, use sudo netplan status -a if authorized. Find your interface and compare its Addresses, DNS Addresses, DNS Search and Routes. In the example, dynamic and dhcp mark an address assigned through DHCP. The interface section also shows a default route. The summary reports the current state without editing YAML.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L48-L75",
+          "score": 0.3560763895855278
+        },
+        {
+          "id": "NET-address",
+          "heading": "Check IPv4 and IPv6 addresses on one interface",
+          "passage": "To check the IP addresses assigned to one interface, run ip address show dev enp0s25. Substitute the device name from your own machine. The example shows a dynamic IPv4 address and a link-local IPv6 address. The number after the slash is the prefix length.\n\nSelected output for enp0s25:\nlink/ether 00:16:3e:e2:52:42 brd ff:ff:ff:ff:ff:ff link-netnsid 0\ninet 10.102.66.200/24 brd 10.102.66.255 scope global dynamic eth0\ninet6 fe80::216:3eff:fee2:5242/64 scope link",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L195-L208",
+          "score": 0.30130658251650594,
+          "references": [
+            {
+              "title": "Linux ip-address(8) · Network prefix length",
+              "url": "https://man7.org/linux/man-pages/man8/ip-address.8.html"
+            }
+          ]
+        }
+      ],
+      "answer": "The gateway address differs from the source address in that the gateway address is the next hop for traffic when no more specific route matches the destination, while the source address is the preferred local address used for outgoing traffic on that route. In the example provided, the default route shows a gateway address of `10.102.66.1` and a source address of `10.102.66.200` [NET-gateway].\n\nTo identify the current gateway your VM is using, you can run the following command:\n\n```bash\nip route show\n```\n\nThis command will display the routing table, including the default gateway. If you have the necessary permissions, you can also use:\n\n```bash\nsudo netplan status -a\n```\n\nThis will provide a combined view of the network state, including the default route [NET-netplan].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-17T23:37:15-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway",
+        "NET-netplan",
+        "NET-address"
+      ]
+    },
+    {
+      "question": "How can I tell which upstream DNS server my local resolver uses?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "DNS-resolver",
+          "heading": "Identify the DNS server behind the local resolver stub",
+          "passage": "Use resolvectl status to see which DNS server your local resolver uses. On Ubuntu with systemd-resolved, /etc/resolv.conf can point to /run/systemd/resolve/stub-resolv.conf. A loopback nameserver such as 127.0.0.53 represents the local stub. Inspect resolver status to identify the upstream DNS server instead of assuming the stub address is the upstream server.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/networking/network-tools/install-dns.md#L306-L323",
+          "score": 0.7334019406593149,
+          "references": [
+            {
+              "title": "Ubuntu OS · DNS client configuration",
+              "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L451-L460"
+            },
+            {
+              "title": "Ubuntu OS · Netplan stub and interface DNS addresses",
+              "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L48-L71"
+            }
+          ]
+        },
+        {
+          "id": "NET-nss",
+          "heading": "Why a hostname resolves differently in /etc/hosts and DNS",
+          "passage": "The hosts entry in /etc/nsswitch.conf sets the lookup order for the Name Service Switch (NSS). If files comes first, a matching local alias in /etc/hosts can take precedence over a DNS record. Check that mapping and the hosts order when a hostname resolves to an unexpected IP. In the documented order, [NOTFOUND=return] after mdns4_minimal can stop lookup before unicast DNS.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L508-L543",
+          "score": 0.45799589043374467
+        },
+        {
+          "id": "DNS-cache",
+          "heading": "Test BIND9 DNS caching with dig and query time",
+          "passage": "For a BIND9 caching nameserver, use dig from the dnsutils package. Run dig ubuntu.com twice with the same resolver and compare Query time near the end of each response. A faster second lookup is consistent with a cached answer. The example timings are illustrative and one pair of measurements alone cannot establish that caching is working correctly.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/networking/network-tools/install-dns.md#L330-L363",
+          "score": 0.3971865205055588
+        }
+      ],
+      "answer": "To determine which upstream DNS server your local resolver uses, you can use the following command:\n\n```bash\nresolvectl status\n```\n\nThis command will provide information about the DNS server your local resolver is using. If you are on Ubuntu with systemd-resolved, note that `/etc/resolv.conf` may point to `/run/systemd/resolve/stub-resolv.conf`, which indicates a local stub resolver. You should inspect the resolver status to identify the actual upstream DNS server rather than assuming the stub address is the upstream server [DNS-resolver].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "DNS-resolver",
+      "checked_at": "2026-12-17T23:37:17-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "DNS-resolver",
+        "NET-nss",
+        "DNS-cache"
+      ]
+    },
+    {
+      "question": "Why does an SSH configuration snippet override my main sshd_config and how can I validate it before restarting?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "SSH-config",
+          "heading": "Check sshd configuration precedence and validate syntax",
+          "passage": "Ubuntu normally includes /etc/ssh/sshd_config.d/*.conf at the start of /etc/ssh/sshd_config. For most OpenSSH server directives the first value wins, so a snippet can override a later setting in the main file. If authorized, validate configuration changes with sudo sshd -t before restarting. A bad configuration can interrupt remote access. A syntax check alone cannot guarantee a successful login.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/ssh/openssh-server.md#L47-L88",
+          "score": 0.7327515520273671
+        },
+        {
+          "id": "SSH-logs",
+          "heading": "Troubleshoot SSH public key login using service logs",
+          "passage": "If SSH key authentication fails on a machine you administer, check the target account’s ~/.ssh/authorized_keys. It must contain the intended public key and only that user should have write access. On the server, an authorized administrator can follow live SSH service logs with sudo journalctl -fu ssh.service while retrying the login. Never share private key material.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/ssh/openssh-server.md#L186-L218",
+          "score": 0.45394753822878775
+        },
+        {
+          "id": "FW-setup",
+          "heading": "Set up UFW on Ubuntu and inspect the firewall rules",
+          "passage": "Ubuntu uses UFW for its host firewall. UFW starts disabled by default. If you manage a machine over SSH, confirm and allow the actual SSH port before enabling the firewall. For the standard SSH port the guide shows sudo ufw allow 22. With authorization, sudo ufw enable activates the firewall. Inspect the active firewall rules and their numbers using sudo ufw status numbered. To request more detail on status, run sudo ufw status verbose.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L20-L92",
+          "score": 0.3851914166856526,
+          "references": [
+            {
+              "title": "Ubuntu OS · Firewall status and verbose output",
+              "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L151-L180"
+            }
+          ]
+        }
+      ],
+      "answer": "An SSH configuration snippet can override your main `sshd_config` because Ubuntu includes configuration snippets from `/etc/ssh/sshd_config.d/*.conf` at the start of the main configuration file. Since most OpenSSH server directives follow a \"first value wins\" rule, a snippet can change a setting defined later in the main file [SSH-config].\n\nTo validate your configuration changes before restarting the SSH service, you can use the following command:\n\n```bash\nsudo sshd -t\n```\n\nThis command checks the syntax of the SSH configuration files. However, be aware that a syntax check alone cannot guarantee a successful login, so it's important to proceed with caution [SSH-config].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "SSH-config",
+      "checked_at": "2026-12-17T23:37:20-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "SSH-config",
+        "SSH-logs",
+        "FW-setup"
+      ]
+    },
+    {
+      "question": "How can I preview a UFW rule without applying it?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "FW-preview",
+          "heading": "Preview a UFW rule without applying it",
+          "passage": "To see what a proposed firewall change would do without applying it, use the UFW --dry-run option. With permission, sudo ufw --dry-run allow http previews the rules for HTTP. This preview does not open a port or show that traffic is allowed by the current configuration.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L118-L127",
+          "score": 0.8643566834206665
+        },
+        {
+          "id": "FW-profiles",
+          "heading": "Inspect UFW application profiles, ports and protocols",
+          "passage": "With permission, run sudo ufw app list to see installed application profiles. Use sudo ufw app info Samba to inspect the ports and protocols defined by one profile. Replace Samba with a name from your own list. Profiles live in /etc/ufw/applications.d. A profile describes an application’s requirements and does not prove that access is enabled.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L179-L229",
+          "score": 0.5683590086226725
+        },
+        {
+          "id": "FW-setup",
+          "heading": "Set up UFW on Ubuntu and inspect the firewall rules",
+          "passage": "Ubuntu uses UFW for its host firewall. UFW starts disabled by default. If you manage a machine over SSH, confirm and allow the actual SSH port before enabling the firewall. For the standard SSH port the guide shows sudo ufw allow 22. With authorization, sudo ufw enable activates the firewall. Inspect the active firewall rules and their numbers using sudo ufw status numbered. To request more detail on status, run sudo ufw status verbose.",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L20-L92",
+          "score": 0.48753786571524366,
+          "references": [
+            {
+              "title": "Ubuntu OS · Firewall status and verbose output",
+              "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L151-L180"
+            }
+          ]
+        }
+      ],
+      "answer": "To preview a UFW rule without applying it, you can use the `--dry-run` option with the `ufw` command. For example, to preview the rules for allowing HTTP traffic, you would run:\n\n```bash\nsudo ufw --dry-run allow http\n```\n\nThis command will show you what the proposed change would do without actually applying it, meaning it will not open the port or change the current traffic allowances. [FW-preview]",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "FW-preview",
+      "checked_at": "2026-12-17T23:37:22-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "FW-preview",
+        "FW-profiles",
+        "FW-setup"
+      ]
+    }
+  ],
+  "review": "Compare each answer with its passages. Example addresses cannot establish the current VM configuration."
+}

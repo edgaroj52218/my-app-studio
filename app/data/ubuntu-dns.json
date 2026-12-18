@@ -1,0 +1,43 @@
+{
+  "id": "DNS",
+  "title": "Domain Name Service (DNS)",
+  "publisher": "Canonical and Ubuntu documentation contributors",
+  "url": "https://ubuntu.com/os/docs/latest/how-to/networking/network-tools/install-dns/",
+  "source": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/networking/network-tools/install-dns.md",
+  "revision": "6306f658ad65cb7df98c1b7ef0648cada005448b",
+  "blob": "0a9c72d164e3f44be6ea9ee3f55d82e93d449cae",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/LICENSE",
+  "captured": "2026-12-17",
+  "transformation": "Summarized resolver inspection and cache testing. The resolver explanation also draws on the linked Ubuntu networking guide.",
+  "chunks": [
+    {
+      "id": "DNS-resolver",
+      "heading": "Identify the DNS server behind the local resolver stub",
+      "lines": [
+        306,
+        323
+      ],
+      "text": "Use resolvectl status to see which DNS server your local resolver uses. On Ubuntu with systemd-resolved, /etc/resolv.conf can point to /run/systemd/resolve/stub-resolv.conf. A loopback nameserver such as 127.0.0.53 represents the local stub. Inspect resolver status to identify the upstream DNS server instead of assuming the stub address is the upstream server.",
+      "references": [
+        {
+          "title": "Ubuntu OS · DNS client configuration",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L451-L460"
+        },
+        {
+          "title": "Ubuntu OS · Netplan stub and interface DNS addresses",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L48-L71"
+        }
+      ]
+    },
+    {
+      "id": "DNS-cache",
+      "heading": "Test BIND9 DNS caching with dig and query time",
+      "lines": [
+        330,
+        363
+      ],
+      "text": "For a BIND9 caching nameserver, use dig from the dnsutils package. Run dig ubuntu.com twice with the same resolver and compare Query time near the end of each response. A faster second lookup is consistent with a cached answer. The example timings are illustrative and one pair of measurements alone cannot establish that caching is working correctly."
+    }
+  ]
+}

@@ -115,32 +115,182 @@ def test_homepage_keyboard_and_mobile_layout(page, server):
         expect(page.get_by_text("Your Project", exact=True)).to_have_count(0)
 
 
+@pytest.mark.parametrize("width", [360, 1280])
+def test_case_studies_keyboard_and_layout(page, server, width):
+    """Tab through each case study, then inspect the other public project pages."""
+    page.set_viewport_size({"width": width, "height": 820})
+    page.goto(server.url)
+    page.get_by_role("link", name="Explore case studies").click()
+    index = page.url
+    assert index == server.url + "/projects/case-studies"
+    expect(page.get_by_role("heading", level=1)).to_have_text("Case studies")
+    for slug in ("portfolio", "it490", "linux-networking-assistant"):
+        page.goto(index)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("link", name="Skip to content")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main")).to_be_focused()
+        link = page.locator(f'h2 a[href="/projects/{slug}"]')
+        for _ in range(12):
+            page.keyboard.press("Tab")
+            if link.evaluate("el => el === document.activeElement"):
+                break
+        expect(link).to_be_focused()
+        expect(link).to_have_css("outline-style", "solid")
+        page.keyboard.press("Enter")
+        expect(page).to_have_url(server.url + "/projects/" + slug)
+        expect(page.locator("article h1")).to_be_visible()
+        expect(page.get_by_role("link", name="Back to case studies")).to_have_attribute(
+            "href", "/projects/case-studies"
+        )
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("ol").get_by_role("link", name="NET-gateway", exact=True).click()
+    expect(page.locator("#NET-gateway")).to_be_in_viewport()
+    for path in (
+        "/",
+        "/projects/it490",
+        "/projects/career-pathway-explorer",
+        "/rag/import",
+        "/rag",
+        "/login",
+        "/signup",
+    ):
+        assert page.goto(server.url + path).status == 200
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        for field in page.locator("input:visible, textarea:visible").all():
+            assert field.evaluate("el => el.labels.length > 0")
+
+
 def test_review2_visit_case_study_and_source(page, server):
-    """Follow the public project links and submit the keyless question form."""
+    """Use the mobile chat, recover a failed send and follow a reply's source."""
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(server.url)
     page.get_by_role("link", name="Explore my work").click()
     page.get_by_role("link", name="Read my contribution").click()
     expect(page.get_by_role("heading", name="My contribution")).to_be_visible()
-    page.get_by_role("link", name="Linux Q&A").click()
-    textbox = page.get_by_role("textbox", name="Your Linux networking question")
+    page.get_by_role("link", name="Linux chat").click()
+    textbox = page.get_by_role("textbox", name="Your message")
     expect(textbox).to_have_value("")
-    suggestions = page.get_by_role("group", name="Suggested questions")
+    suggestions = page.get_by_role("group", name="Conversation starters")
+    menu = page.get_by_text("Need a starting point?")
+    expect(suggestions).to_be_hidden()
+    expect(page.get_by_role("heading", name="Ping")).to_be_visible()
     buttons = suggestions.get_by_role("button")
-    expect(buttons).to_have_count(3)
-    for index in (1, 2, 0):
+    for index in (1, 2, 3, 4, 5, 0):
+        menu.click()
+        expect(buttons).to_have_count(6)
         choice = buttons.nth(index)
+        prompt = choice.get_attribute("data-question")
         choice.click()
-        expect(textbox).to_have_value(choice.inner_text())
+        expect(suggestions).to_be_hidden()
+        expect(textbox).to_have_value(prompt)
         expect(textbox).to_be_focused()
-        expect(page.get_by_role("heading", name="Answer", exact=True)).to_have_count(0)
-    textbox.fill("How do I see the default gateway?")
-    page.get_by_role("button", name="Ask question").click()
-    expect(textbox).to_have_value("How do I see the default gateway?")
-    expect(page.get_by_role("status")).to_contain_text("Model generation is pending")
-    page.get_by_role("link", name="NET-gateway", exact=True).click()
-    expect(page.locator("#NET-gateway blockquote")).to_contain_text("ip route show")
+        expect(page.locator(".chat-turn")).to_have_count(0)
+    first = "How do I see the default gateway?"
+    textbox.fill(first)
+    page.get_by_role("button", name="Send").click()
+    turns = page.get_by_role("log").locator(".chat-turn")
+    expect(turns).to_have_count(1)
+    expect(turns.first).to_contain_text(first)
+    expect(turns.first).to_contain_text("Model generation is pending")
+    expect(turns.first.locator(".source-example-note")).to_be_visible()
+    sample = turns.first.locator("blockquote mark").first
+    expect(sample).to_have_text("10.102.66.1")
+    expect(sample).to_be_visible()
+    expect(textbox).to_have_value("")
+    followup = "Can you explain that output?"
+    textbox.fill(followup)
+    page.route("**/rag/chat", lambda route: route.abort(), times=1)
+    textbox.press("Enter")
+    expect(page.get_by_role("alert")).to_be_visible()
+    expect(textbox).to_have_value(followup)
+    expect(turns).to_have_count(1)
+    textbox.press("Enter")
+    expect(turns).to_have_count(2)
+    expect(turns.last).to_contain_text(followup)
+    expect(
+        turns.last.get_by_role("link", name="NET-gateway", exact=True)
+    ).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.get_by_role("link", name="New chat").click()
+    expect(turns).to_have_count(0)
+    expect(menu).to_be_visible()
+    textbox.fill(first)
+    textbox.press("Enter")
+    with page.expect_popup() as popup:
+        turns.first.get_by_role("link", name="NET-gateway", exact=True).click()
+    expect(popup.value.locator("#NET-gateway blockquote")).to_contain_text(
+        "ip route show"
+    )
+    popup.value.close()
+    expect(turns).to_have_count(1)
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+
+
+@pytest.mark.parametrize("action", ["stop", "timeout"])
+def test_stalled_chat_restores_draft_and_allows_resend(page, server, action):
+    """Simulate a stale browser URL and a request that never returns."""
+    page.clock.install()
+    page.set_viewport_size({"width": 360, "height": 780})
+    page.route("**/static/rag-chat.js", lambda route: route.abort())
+    with page.expect_response(lambda r: "/static/rag-chat.js?" in r.url) as script:
+        page.goto(server.url + "/rag")
+    assert script.value.status == 200
+    assert script.value.headers["cache-control"] == "no-cache"
+    textbox = page.get_by_role("textbox", name="Your message")
+    send = page.get_by_role("button", name="Send")
+    stop = page.get_by_role("button", name="Stop waiting")
+    # Leave the first request unanswered. Later requests reach the real app.
+    page.route("**/rag/chat", lambda _route: None, times=1)
+    textbox.fill("Hi Ping!")
+    with page.expect_request("**/rag/chat"):
+        textbox.press("Enter")
+    expect(stop).to_be_visible()
+    expect(textbox).not_to_be_editable()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    if action == "stop":
+        stop.click()
+        expect(page.get_by_role("alert")).to_contain_text("Stopped waiting")
+    else:
+        page.clock.fast_forward(76000)
+        expect(page.get_by_role("alert")).to_contain_text("too long")
+    expect(textbox).to_be_editable()
+    expect(textbox).to_have_value("Hi Ping!")
+    expect(send).to_be_enabled()
+    expect(page.locator(".typing")).to_have_count(0)
+    send.click()
+    expect(page.locator(".chat-turn")).to_have_count(1)
+    expect(page.locator(".chat-turn")).to_contain_text("Pong!")
+    expect(page.get_by_role("alert")).to_be_hidden()
+    textbox.fill("Thanks!")
+    textbox.press("Enter")
+    expect(page.locator(".chat-turn")).to_have_count(2)
+
+
+def test_chat_keeps_technical_context_across_small_talk(page, server):
+    page.goto(server.url + "/rag")
+    textbox = page.get_by_role("textbox", name="Your message")
+    turns = page.locator(".chat-turn")
+
+    def send(message, count):
+        textbox.fill(message)
+        textbox.press("Enter")
+        expect(turns).to_have_count(count)
+        expect(page.locator(".typing")).to_have_count(0)
+
+    send("Hey, Ping!", 1)
+    expect(turns.last).to_contain_text("Pong!")
+    expect(turns.last.locator(".chat-sources")).to_have_count(0)
+    send("How do I see the default gateway?", 2)
+    send("Thanks!", 3)
+    expect(turns.last).to_contain_text("Anytime")
+    send("Can you explain that output?", 4)
+    expect(
+        turns.last.get_by_role("link", name="NET-gateway", exact=True)
+    ).to_be_visible()
+    page.get_by_role("link", name="New chat").click()
+    expect(turns).to_have_count(0)
 
 
 def test_current_lesson_browser_journey(page, server):

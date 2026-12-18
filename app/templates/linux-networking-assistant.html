@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% from "network_examples.html" import highlight %}
+{% block title %}Linux Networking Assistant · {{ brand.name }}{% endblock %}
+{% block content %}
+<article class="review-page">
+  <a href="/projects/case-studies">Back to case studies</a>
+  <h1>Linux Networking Assistant</h1>
+  <p class="lede">An Ubuntu user can find a command and still be unsure which number in the output matters. I wanted someone working on a VM to be able to check both the command and its explanation.</p>
+  <p><a class="button" href="/rag">Try the assistant</a> · <a href="/rag/import">Inspect the import</a> · <a href="https://github.com/edgaroj52218/my-app-studio">Application code</a></p>
+
+  <h2>Follow one gateway question</h2>
+  <p><strong>How can I check the default gateway on my Ubuntu VM and identify its address in the output?</strong></p>
+  <p>The assistant uses retrieval-augmented generation (RAG). It finds relevant documentation first and supplies that evidence to a model to write the answer.</p>
+  <ol>
+    <li><strong>Prepare the evidence.</strong> The <a href="https://github.com/edgaroj52218/my-app-studio/tree/main/app/data">bundled JSON files</a> contain 15 passages selected by task from four Ubuntu OS guides (CC BY-SA 4.0) and the sudo-rs manual (MIT). Each source records its publisher, revision, capture date, license and edits. <a href="/rag/import#NET-gateway">NET-gateway</a> keeps the command and example output together from <a href="https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234">Ubuntu lines 222–234</a>.</li>
+    <li><strong>Store and reuse.</strong> At startup Python loads the passages into SQLite with IDs, headings, text and source links. An unchanged snapshot leaves the index alone. A change to the bundled records or embedding model rebuilds the index and clears old vectors. The first model-enabled question sends any missing headings and passage texts to OpenAI’s <code>text-embedding-3-small</code>. SQLite stores each resulting list of numbers as JSON.</li>
+    <li><strong>Find the closest passages.</strong> The same model embeds the question. Cosine similarity compares the direction of that vector with each stored vector. For a single search, the app keeps the top three passages scoring at least 0.30. For two or three independent actions it recognizes, it searches each action in one batch and keeps the best qualifying passage per action. A high score alone cannot establish that a command is correct.</li>
+    <li><strong>Read and check.</strong> FastAPI sends the question and selected passages, each labeled with its ID, to GPT-4o mini. The prompt asks for a citation for each claim. Jinja2 displays the reply and separate links to the actual retrieved text and original lines. Compare those sources with what the model wrote.</li>
+  </ol>
+  <p>In the <a href="https://github.com/edgaroj52218/is373-individual-projects/blob/main/review2-hosted-check.json">December 1, 2026 hosted live check</a>, NET-gateway scored 0.689. The answer identified <code>ip route show</code> and the address after <code>default via</code>.</p>
+  <p>Ubuntu’s guide shows sample output. The assistant can’t see your VM. Run <code>ip route show</code> and compare the highlighted values with your own output.</p>
+  {% set route = "default via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100" %}
+  <pre class="terminal-example"><code>{{ highlight(route, example_values(route)) }}</code></pre>
+  <p>In your output, look after <code>via</code> for the gateway, <code>dev</code> for the network interface and <code>src</code> for the preferred source address.</p>
+  <h2>When the assistant mistook an example for a live setting</h2>
+  <p>On December 17, the hosted assistant found no passage for a question about the “next hop” when no more specific path matches. A second question about the example and the VM’s current gateway found the right guide (0.547), but the answer incorrectly assigned the example address to the VM.</p>
+  <p>The guide showed the command without explaining when the default route applies. A <a href="/rag/import#NET-gateway">routing note</a> now explains that rule, and the instructions tell the model to distinguish examples from observed settings. The search cutoff stayed at 0.30.</p>
+  <p>In a local retest with live OpenAI calls, the same two questions ranked NET-gateway first (0.375 and 0.670). The first answer explained the fallback route. The second kept the addresses in the example and suggested running <code>ip route show</code> on the VM. It still left out an inline citation and didn’t explicitly say it couldn’t see the VM. The source links were available under Sources.</p>
+
+  <h2>More troubleshooting questions</h2>
+  <p>The original tests used five passages. The December 17 source refresh kept those topics and added ten more. In a local test with live OpenAI calls, the expected passage ranked first for all five questions. Both routing answers cited the gateway guide this time. Try the three new questions in the <a href="/rag">assistant</a> and compare the answers with the linked evidence.</p>
+  <ul>
+    <li><a href="/rag/import#DNS-resolver">How can I tell which upstream DNS server my local resolver uses?</a></li>
+    <li><a href="/rag/import#SSH-config">Why does an SSH configuration snippet override my main sshd_config and how can I validate it before restarting?</a></li>
+    <li><a href="/rag/import#FW-preview">How can I preview a UFW rule without applying it?</a></li>
+  </ul>
+  <h2>Why this design</h2>
+  <p>My <a href="https://github.com/edgaroj52218/is373-individual-projects#proposed-system-architecture">original Docker documentation plan</a> considered Flask, ChromaDB and Render or a Linux server. I <a href="https://github.com/edgaroj52218/is373-individual-projects/blob/main/review2-local-check.json">tested a Docker question</a>, then chose Linux networking because of my hands-on Ubuntu troubleshooting experience. The build shares the portfolio’s FastAPI service on a DigitalOcean Droplet. Docker still packages the application.</p>
+  <p>Vector search suits short questions that may use different words from a guide. A graph could connect interfaces, routes and hosts, but I would need to define and maintain those relationships. With 15 passages, SQLite can persist the vectors and compare every one directly without another database service.</p>
+  <p>Without a server key or after 12 shared model-enabled requests per UTC day, the app offers a keyword preview. SQLite full-text search ranks matching words and returns at most one passage without generating an answer. That makes exact terms useful and questions spanning several topics difficult.</p>
+
+  <h2>What changed after review</h2>
+  <p><a href="https://github.com/edgaroj52218/my-app-studio/issues/12">Issue #12</a> identified the one-passage limit. <a href="https://github.com/edgaroj52218/my-app-studio/issues/13">Issue #13</a> identified a missing test below the similarity cutoff. <a href="https://github.com/edgaroj52218/my-app-studio/pull/14">PR #14</a> expanded the evidence sent to the model and tested the existing decision to skip generation when no passage qualifies.</p>
+  <p>The <a href="https://github.com/edgaroj52218/is373-individual-projects/blob/main/review4-hosted-check.json">December 11 hosted evaluation</a> recorded two live vector searches.</p>
+  <ul>
+    <li><strong>How do I inspect the firewall rules, open a sudo shell and find the gateway?</strong> The model cited <a href="/rag/import#NET-gateway">NET-gateway</a> (0.537) for <code>ip route show</code>, <a href="/rag/import#FW-setup">FW-setup</a> (0.530) for <code>sudo ufw status numbered</code> and <a href="/rag/import#SUDO-root-shell">SUDO-root-shell</a> (0.390) for <code>sudo -i</code>. It left out the requirement for sudo authorization. In a December 17 local keyword check, the same question returned only FW-setup.</li>
+    <li><strong>Who won Wimbledon?</strong> The guides contain no tournament results. No passage reached the cutoff. The app reported that it could not find a close enough match and skipped generation. Even when passages qualify, the prompt tells the model to abstain if the answer is missing.</li>
+  </ul>
+  <h2>When more guides crowded out an answer</h2>
+  <p>After the collection grew to 15 passages, the same three-part question pulled in two firewall passages. The shell guide ranked sixth, so Ping missed the shell command. Searching the three actions separately brought each relevant guide to the top. Ping now combines repeated matches and shows which part of the question each guide matched. An unfamiliar phrasing can still be treated as one search.</p>
+  <p>Ping checks the citation IDs against the retrieved passages before showing the answer. If a citation is missing for an independently matched task, it withholds the reply and shows the sources. A valid ID alone can’t establish that a passage supports every claim.</p>
+  <p>I selected the topic, evaluated the feedback and confirmed the <a href="https://github.com/edgaroj52218/is373-individual-projects#review-4-rag">peer retry</a>. That summary is separate from the saved live responses. ChatGPT and Codex helped with retrieval, documentation and <a href="https://github.com/edgaroj52218/my-app-studio/blob/main/tests/test_review2.py">automated tests</a>. Those tests use simulated provider responses, including scores of 0.2999 to check that generation is skipped.</p>
+  <p><a href="https://github.com/edgaroj52218/my-app-studio/blob/main/app/rag_store.py">Import and retrieval</a> · <a href="https://github.com/edgaroj52218/my-app-studio/blob/main/app/features/rag.py">Generation and routes</a> · <a href="/projects/case-studies">More case studies</a></p>
+</article>
+{% endblock %}

@@ -1,0 +1,33 @@
+{
+  "id": "SSH",
+  "title": "OpenSSH server",
+  "publisher": "Canonical and Ubuntu documentation contributors",
+  "url": "https://ubuntu.com/os/docs/latest/how-to/security/ssh/openssh-server/",
+  "source": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/ssh/openssh-server.md",
+  "revision": "6306f658ad65cb7df98c1b7ef0648cada005448b",
+  "blob": "db99c3900a4ab1aaa7cf0c6a87b868be2854d001",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/LICENSE",
+  "captured": "2026-12-17",
+  "transformation": "Selected configuration validation and local diagnostic checks. Omitted restart and permission-changing commands.",
+  "chunks": [
+    {
+      "id": "SSH-config",
+      "heading": "Check sshd configuration precedence and validate syntax",
+      "lines": [
+        47,
+        88
+      ],
+      "text": "Ubuntu normally includes /etc/ssh/sshd_config.d/*.conf at the start of /etc/ssh/sshd_config. For most OpenSSH server directives the first value wins, so a snippet can override a later setting in the main file. If authorized, validate configuration changes with sudo sshd -t before restarting. A bad configuration can interrupt remote access. A syntax check alone cannot guarantee a successful login."
+    },
+    {
+      "id": "SSH-logs",
+      "heading": "Troubleshoot SSH public key login using service logs",
+      "lines": [
+        186,
+        218
+      ],
+      "text": "If SSH key authentication fails on a machine you administer, check the target account’s ~/.ssh/authorized_keys. It must contain the intended public key and only that user should have write access. On the server, an authorized administrator can follow live SSH service logs with sudo journalctl -fu ssh.service while retrying the login. Never share private key material."
+    }
+  ]
+}

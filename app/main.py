@@ -6,12 +6,12 @@ from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import branding, database, rag_store, security
+from app import branding, database, network_examples, rag_store, security
 from app.features import accounts, rag, roles
 from app.settings import Settings
 from studio_tools.live import revision as current_revision
@@ -24,7 +24,7 @@ def create_app(settings=None):
     settings = settings or Settings.load()
     database.initialize(settings)
     rag_store.initialize(settings.database.with_name("linux-networking.sqlite3"))
-    application = FastAPI(title="IS373 App Studio", docs_url=None, redoc_url=None)
+    application = FastAPI(title="IT Portfolio API", docs_url=None, redoc_url=None)
     application.add_middleware(
         TrustedHostMiddleware,
         allowed_hosts=[urlsplit(settings.origin).hostname],
@@ -34,6 +34,10 @@ def create_app(settings=None):
     application.state.current_user = security.authenticate
     application.state.brand = branding.load_brand
     application.state.templates = Jinja2Templates(directory=APP_ROOT / "templates")
+    application.state.templates.env.globals.update(
+        example_values=network_examples.example_values,
+        example_parts=network_examples.example_parts,
+    )
     application.state.live_reload = (
         settings.mode == "development" and os.getenv("STUDIO_LIVE_RELOAD", "1") == "1"
     )
@@ -68,7 +72,10 @@ def create_app(settings=None):
             "img-src 'self'; connect-src 'self'; base-uri 'none'; "
             "frame-ancestors 'none'; form-action 'self'"
         )
-        if not request.url.path.startswith("/static/"):
+        if request.url.path == "/static/rag-chat.js":
+            # Check the current chat script before reusing a cached copy.
+            response.headers["Cache-Control"] = "no-cache"
+        elif not request.url.path.startswith("/static/"):
             response.headers["Cache-Control"] = "no-store"
         if settings.mode == "production":
             response.headers["Strict-Transport-Security"] = "max-age=31536000"
@@ -96,6 +103,28 @@ def create_app(settings=None):
     def career_pathway_explorer(request: Request):
         return application.state.templates.TemplateResponse(
             request=request, name="career-pathway-explorer.html", context={}
+        )
+
+    @application.get("/projects/is373-individual", include_in_schema=False)
+    def previous_index():
+        return RedirectResponse("/projects/case-studies", status_code=301)
+
+    @application.get("/projects/case-studies", include_in_schema=False)
+    def case_studies(request: Request):
+        return application.state.templates.TemplateResponse(
+            request=request, name="case-studies.html"
+        )
+
+    @application.get("/projects/portfolio", include_in_schema=False)
+    def portfolio(request: Request):
+        return application.state.templates.TemplateResponse(
+            request=request, name="portfolio.html"
+        )
+
+    @application.get("/projects/linux-networking-assistant", include_in_schema=False)
+    def linux_assistant(request: Request):
+        return application.state.templates.TemplateResponse(
+            request=request, name="linux-networking-assistant.html"
         )
 
     @application.get("/health")

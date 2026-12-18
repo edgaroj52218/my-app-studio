@@ -18,7 +18,12 @@ def evaluate_trace(trace):
     return {
         "real_vector_retrieval": trace["mode"] == "Vector search",
         "correct_stored_chunk": hit.get("id") == "NET-gateway",
-        "pinned_citation": hit.get("url", "").endswith("#L217-L229"),
+        "pinned_citation": hit.get("url")
+        == (
+            "https://github.com/canonical/ubuntu-os-documentation/blob/"
+            "6306f658ad65cb7df98c1b7ef0648cada005448b/"
+            "docs/explanation/networking/configuring-networks.md#L222-L234"
+        ),
         "model_answer_returned": bool(answer and trace.get("model")),
         "read_only_command": "ip route show" in answer,
         "gateway_field": "via" in answer,

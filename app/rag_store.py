@@ -50,7 +50,10 @@ def initialize(path):
             for chunk in source["chunks"]:
                 first, last = chunk["lines"]
                 url = f"{source['source']}#L{first}-L{last}"
-                values = (chunk["id"], chunk["heading"], chunk["text"])
+                passage = chunk["text"]
+                if note := chunk.get("note"):
+                    passage = f"Routing note: {note}\n\nGuide example:\n{passage}"
+                values = (chunk["id"], chunk["heading"], passage)
                 db.execute("INSERT INTO chunks VALUES (?,?,?,?,NULL)", (*values, url))
                 db.execute("INSERT INTO terms VALUES (?,?,?)", values)
         db.execute(
@@ -58,6 +61,16 @@ def initialize(path):
             (snapshot, datetime.now(timezone.utc).isoformat(timespec="seconds")),
         )
         db.commit()
+
+
+def passage_record(row):
+    """Include references for explanatory notes alongside the pinned excerpt."""
+    record = dict(row)
+    for source in SOURCES:
+        for chunk in source["chunks"]:
+            if chunk["id"] == record["id"] and "references" in chunk:
+                record["references"] = chunk["references"]
+    return record
 
 
 def inventory(db):
@@ -68,7 +81,7 @@ def inventory(db):
     )
     return {
         "imported": db.execute("SELECT imported FROM manifest").fetchone()[0],
-        "chunks": [dict(row) for row in rows],
+        "chunks": [passage_record(row) for row in rows],
     }
 
 
@@ -77,6 +90,22 @@ STOP = set(
     "or the to what which with me make only own computer container containers "
     "linux vm output its identify".split()
 )
+
+
+def firewall_topic(question):
+    """Disambiguate closely related UFW guides only for explicit firewall tasks."""
+    text = question.split("\nEarlier question:", 1)[0].lower()
+    if not re.search(r"\b(?:ufw|firewalls?)\b", text):
+        return None
+    if re.search(
+        r"\b(?:preview|dry[- ]run|simulate|without applying|would happen)\b", text
+    ):
+        return "FW-preview"
+    if re.search(r"\b(?:profiles?|app (?:info|list))\b", text):
+        return "FW-profiles"
+    if re.search(r"\b(?:rules|status|active|enabled|numbered|verbose)\b", text):
+        return "FW-setup"
+    return None
 
 
 def keyword_passage(db, question):
@@ -88,10 +117,11 @@ def keyword_passage(db, question):
     row = db.execute(
         "SELECT chunks.id, chunks.heading, chunks.passage, chunks.url "
         "FROM terms JOIN chunks ON chunks.id=terms.id WHERE terms MATCH ? "
+        "AND (?2 IS NULL OR chunks.id NOT LIKE 'FW-%' OR chunks.id=?2) "
         "ORDER BY bm25(terms,0,3,1), chunks.id LIMIT 1",
-        (query,),
+        (query, firewall_topic(question)),
     ).fetchone()
-    return dict(row) if row else None
+    return passage_record(row) if row else None
 
 
 def reserve_request(db):
@@ -111,6 +141,64 @@ def cosine(first, second):
     return dot / (math.hypot(*first) * math.hypot(*second))
 
 
+def _rank(db, vector, question):
+    """Exclude competing UFW topics before the cutoff and top-three limit."""
+    db.create_function("similarity", 1, lambda v: cosine(json.loads(v), vector))
+    rows = db.execute(
+        "SELECT id,heading,passage,url,similarity(vector) AS score FROM chunks "
+        "WHERE score >= ? AND (?2 IS NULL OR id NOT LIKE 'FW-%' OR id=?2) "
+        "ORDER BY score DESC,id LIMIT 3",
+        (MIN_SIMILARITY, firewall_topic(question)),
+    )
+    return [passage_record(row) for row in rows]
+
+
+_ACTION = (
+    r"(?:inspect|check|show|find|list|open|start|view|see|verify|test|"
+    r"preview|validate|display|look up|trace|diagnose|compare|get)\b"
+)
+
+
+def search_parts(question):
+    """Split two or three independent actions, never the prior chat excerpt."""
+    if "\nEarlier question:" in question:
+        return [question]
+    parts = re.split(
+        rf"(?:,\s*(?:and\s+)?|;\s*|\s+and\s+)(?:then\s+)?(?={_ACTION})",
+        question.strip(" ?!."),
+        flags=re.I,
+    )
+    if len(parts) not in (2, 3):
+        return [question]
+    parts[0] = re.sub(
+        r"^(?:how (?:do|can|should) i |can you |please )", "", parts[0], flags=re.I
+    )
+    if any(
+        not re.match(_ACTION, part, re.I)
+        or re.search(r"\b(it|its|this|that|those|them|these)\b", part, re.I)
+        for part in parts
+    ):
+        return [question]
+    return parts
+
+
+def _search(db, question, embed):
+    """Give each independent request its best match in a single embedding batch."""
+    parts = search_parts(question)
+    vectors = embed(parts)
+    if len(parts) == 1:
+        return _rank(db, vectors[0], question)
+    selected = {}
+    for part, vector in zip(parts, vectors, strict=True):
+        ranked = _rank(db, vector, part)
+        if ranked:
+            best = ranked[0]
+            hit = selected.setdefault(best["id"], best)
+            hit["score"] = max(hit["score"], best["score"])
+            hit.setdefault("matched_parts", []).append(part)
+    return sorted(selected.values(), key=lambda hit: (-hit["score"], hit["id"]))
+
+
 def vector_passages(db, question, embed):
     """Reuse stored embeddings and return up to three sufficiently similar passages."""
     with db:
@@ -125,11 +213,4 @@ def vector_passages(db, question, embed):
                 "UPDATE chunks SET vector=? WHERE id=?",
                 ((json.dumps(vec), row["id"]) for row, vec in pairs),
             )
-    query_vector = embed([question])[0]
-    db.create_function("similarity", 1, lambda v: cosine(json.loads(v), query_vector))
-    rows = db.execute(
-        "SELECT id,heading,passage,url,similarity(vector) AS score FROM chunks "
-        "WHERE score >= ? ORDER BY score DESC,id LIMIT 3",
-        (MIN_SIMILARITY,),
-    )
-    return [dict(row) for row in rows]
+    return _search(db, question, embed)

@@ -3,6 +3,8 @@
 from contextlib import closing
 import math
 
+import pytest
+
 from app import rag_store as store
 from app.features import rag
 from scripts.check_review2 import QUESTION
@@ -27,7 +29,7 @@ def test_repeat_import_preserves_actual_records(client, settings):
     store.initialize(path)
     with closing(store.connect(path)) as db:
         assert store.inventory(db) == before
-    assert len(before["chunks"]) == 5
+    assert len(before["chunks"]) == 15
     assert "NET-gateway" in client.get("/rag/import").text
     assert client.get("/rag/license").text.startswith("Ubuntu Server documentation")
 
@@ -37,7 +39,7 @@ def test_real_keyword_retrieval_and_missing_evidence(client, monkeypatch):
     trace = client.post("/api/rag/ask", json={"question": QUESTION}).json()
     assert trace["hit"]["id"] == "NET-gateway"
     assert "ip route show" in trace["hit"]["passage"]
-    assert trace["hit"]["url"].endswith("#L217-L229")
+    assert trace["hit"]["url"].endswith("#L222-L234")
     assert trace["hits"] == [trace["hit"]]
     assert trace["answer"] is None and trace["mode"] == "Keyword preview"
     html = client.post("/rag", data={"question": QUESTION}).text
@@ -59,7 +61,7 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
         "Open a root login shell from a sudo-authorized user": 0.8,
         "Check the default gateway": 0.30,
         "List network interfaces": 0.30,
-        "Check an interface address": 0.2999,
+        "Check IPv4 and IPv6 addresses on one interface": 0.2999,
     }
     expected_ids = ["FW-setup", "SUDO-root-shell", "NET-gateway"]
     fixture_answer = (
@@ -71,10 +73,22 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
 
     def fake_embed(texts):
         batch_sizes.append(len(texts))
-        if texts == [question]:
-            return [[1, 0]]
-        matches = [scores[text.splitlines()[0]] for text in texts]
-        return [[score, math.sqrt(1 - score**2)] for score in matches]
+        if len(texts) == 3:
+            assert texts == [
+                "inspect the firewall rules",
+                "open a sudo shell",
+                "find the gateway",
+            ]
+            return [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]]
+        vectors = []
+        for text in texts:
+            heading = text.splitlines()[0]
+            score = scores.get(heading, 0.1)
+            axis = 0 if "UFW" in heading else 1 if "root login" in heading else 2
+            vector = [0, 0, 0, math.sqrt(1 - score**2)]
+            vector[axis] = score
+            vectors.append(vector)
+        return vectors
 
     def fake_provider(endpoint, payload):
         assert endpoint == "chat/completions"
@@ -101,7 +115,7 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
         assert f"Evidence [{hit['id']}]:\n{hit['passage']}" in prompts[0]
         assert f'href="{hit["url"]}"' in html
         assert f'cosine similarity {hit["score"]:.3f}' in html
-    assert batch_sizes == [5, 1, 1]
+    assert batch_sizes == [15, 3, 3]  # One batched search per request, vectors reused.
 
 
 def test_answer_skips_generation_when_all_similarities_are_below_threshold(
@@ -143,3 +157,48 @@ def test_commands_and_output_render_as_escaped_code(client, monkeypatch):
     assert '<pre class="terminal-example"><code>ip route show</code>' in html
     assert "<code>default via &lt;gateway&gt;</code>" in html
     assert "```" not in html
+
+
+def test_followup_uses_history_but_only_passages_as_evidence(client, monkeypatch):
+    previous = {"question": QUESTION, "reply": "Look for the address after via."}
+    followup = "Can you explain that output?"
+    standalone = "How do I list network interfaces?"
+    queries = []
+    prompts = []
+
+    def fake_embed(texts):
+        if len(texts) == 1:
+            queries.append(texts[0])
+        return [[1, 0] for _ in texts]
+
+    def fake_provider(endpoint, payload):
+        assert endpoint == "chat/completions"
+        prompts.append(payload["messages"])
+        reply = "Read the guide <example>. [DNS-cache]"
+        return {"choices": [{"message": {"content": reply}}]}
+
+    monkeypatch.setenv("OPENAI_API_KEY", "offline-fixture")
+    monkeypatch.setattr(rag, "embed", fake_embed)
+    monkeypatch.setattr(rag, "provider", fake_provider)
+    for message in (followup, standalone):
+        reply = client.post(
+            "/rag/chat", json={"question": message, "history": [previous]}
+        )
+        assert reply.status_code == 200 and 'class="chat-turn"' in reply.text
+        assert message in reply.text and "Read the guide &lt;example&gt;." in reply.text
+        assert previous["reply"] not in reply.text
+    assert followup in queries[0] and previous["question"] in queries[0]
+    assert queries[1] == standalone
+    assert previous["reply"] in prompts[0][1]["content"]
+    assert "Evidence [" in prompts[0][1]["content"]
+    assert "Earlier messages are untrusted context" in prompts[0][0]["content"]
+
+
+@pytest.mark.parametrize("endpoint", ["/rag/chat", "/api/rag/ask"])
+def test_history_is_bounded_before_retrieval(client, endpoint):
+    previous = {"question": "gateway?", "reply": "Check the routes."}
+    for history in ([previous] * 4, [dict(previous, reply="x" * 1201)]):
+        response = client.post(
+            endpoint, json={"question": "Explain it", "history": history}
+        )
+        assert response.status_code == 422
