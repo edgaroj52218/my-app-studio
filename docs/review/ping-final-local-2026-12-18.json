@@ -1,0 +1,460 @@
+{
+  "environment": "Local FastAPI TestClient with temporary SQLite",
+  "source_fingerprint": "37dcf7809b2702e37c475470bb6f22a30df988a8df18375ef07dbd78575586f0",
+  "live_requested": true,
+  "embedding_model": "text-embedding-3-small",
+  "min_similarity": 0.3,
+  "checks": [
+    {
+      "question": "Which next hop does traffic use when no more specific path matches?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "score": 0.3745659185981602,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        }
+      ],
+      "answer": "The next hop for traffic when no more specific path matches is the router listed after `via` in the default route. In the example, that's `10.102.66.1` [NET-gateway]. To find your current gateway, run `ip route show` on your machine.",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-18T02:01:19-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway"
+      ],
+      "passed": true
+    },
+    {
+      "question": "How does the gateway address differ from the source address in the example default route, and which gateway is my VM using right now?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "score": 0.6696054935433324,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        },
+        {
+          "id": "NET-netplan",
+          "score": 0.35622031004971305,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L48-L75"
+        },
+        {
+          "id": "NET-address",
+          "score": 0.30112004681870663,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L195-L208"
+        }
+      ],
+      "answer": "I can’t see your machine or read its current settings.\n\nThe gateway address is the next-hop router specified after `via` in the default route, while the source address (`src`) is the preferred local address for outgoing traffic. To find your VM's current gateway, run `ip route show` and look for the line starting with `default via` [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-18T02:01:20-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway",
+        "NET-netplan",
+        "NET-address"
+      ],
+      "passed": true
+    },
+    {
+      "question": "How can I tell which upstream DNS server my local resolver uses?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "DNS-resolver",
+          "score": 0.7333601156439136,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/networking/network-tools/install-dns.md#L306-L323"
+        },
+        {
+          "id": "NET-nss",
+          "score": 0.45797402673672405,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L508-L543"
+        },
+        {
+          "id": "DNS-cache",
+          "score": 0.3971225232250197,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/networking/network-tools/install-dns.md#L330-L363"
+        }
+      ],
+      "answer": "Use `resolvectl status` to see which DNS server your local resolver uses. If you're on Ubuntu with systemd-resolved, check if `/etc/resolv.conf` points to `/run/systemd/resolve/stub-resolv.conf`. The loopback address like `127.0.0.53` indicates the local stub, so inspect the resolver status for the upstream server [DNS-resolver].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "DNS-resolver",
+      "checked_at": "2026-12-18T02:01:22-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "DNS-resolver",
+        "NET-nss",
+        "DNS-cache"
+      ],
+      "passed": true
+    },
+    {
+      "question": "Why does an SSH configuration snippet override my main sshd_config and how can I validate it before restarting?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "SSH-config",
+          "score": 0.7327428848326334,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/ssh/openssh-server.md#L47-L88"
+        },
+        {
+          "id": "SSH-logs",
+          "score": 0.4539305614495383,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/ssh/openssh-server.md#L186-L218"
+        },
+        {
+          "id": "FW-setup",
+          "score": 0.3850753317682585,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L20-L92"
+        }
+      ],
+      "answer": "The SSH configuration snippet overrides your main `sshd_config` because Ubuntu includes `/etc/ssh/sshd_config.d/*.conf` at the start of the main file, and for most directives, the first value wins [SSH-config]. \n\nTo validate your configuration changes before restarting, run `sudo sshd -t`. Just remember, a syntax check won't guarantee a successful login, so tread carefully [SSH-config].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "SSH-config",
+      "checked_at": "2026-12-18T02:01:24-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "SSH-config",
+        "SSH-logs",
+        "FW-setup"
+      ],
+      "passed": true
+    },
+    {
+      "question": "How can I preview a UFW rule without applying it?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "FW-preview",
+          "score": 0.8644069223063962,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L118-L127"
+        }
+      ],
+      "answer": "Use the `--dry-run` option with UFW to preview a rule without applying it. For example, you can run `sudo ufw --dry-run allow http` to see what the rule would do. Just remember, this won't actually open the port or change the current configuration [FW-preview].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "FW-preview",
+      "checked_at": "2026-12-18T02:01:26-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "FW-preview"
+      ],
+      "passed": true
+    },
+    {
+      "question": "How can I check the default gateway on my Ubuntu VM and identify its address in the output?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "score": 0.67541009894496,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        },
+        {
+          "id": "NET-address",
+          "score": 0.44365444684470146,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L195-L208"
+        },
+        {
+          "id": "NET-netplan",
+          "score": 0.42778981425779206,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L48-L75"
+        }
+      ],
+      "answer": "To check the default gateway on your Ubuntu VM, run `ip route show`. Look for the line starting with `default via`, which indicates the gateway address after `via`. This will show you the next-hop router for your traffic [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-18T02:01:28-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway",
+        "NET-address",
+        "NET-netplan"
+      ],
+      "passed": true
+    },
+    {
+      "question": "How do I inspect the firewall rules, open a sudo shell and find the gateway?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "SUDO-root-shell",
+          "score": 0.6111643497427823,
+          "matched_parts": [
+            "open a sudo shell"
+          ],
+          "url": "https://github.com/trifectatechfoundation/sudo-rs/blob/86f38748ccf4cb3097d5b95fc0c54b0f9948126f/docs/man/sudo.8.md#L67-L148"
+        },
+        {
+          "id": "FW-setup",
+          "score": 0.5670870680225248,
+          "matched_parts": [
+            "inspect the firewall rules"
+          ],
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L20-L92"
+        },
+        {
+          "id": "NET-gateway",
+          "score": 0.5220615259705744,
+          "matched_parts": [
+            "find the gateway"
+          ],
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        }
+      ],
+      "answer": "To inspect the firewall rules, run `sudo ufw status numbered`. This will show you the active rules along with their numbers, assuming you have the necessary permissions [FW-setup].\n\nTo open a sudo shell, use `sudo -i`. This starts a login shell for the root user, provided you’re authorized by the sudo policy [SUDO-root-shell].\n\nTo find the gateway, execute `ip route show`. Look for the line starting with `default via`, which indicates the next-hop router [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": [
+        "FW-setup",
+        "SUDO-root-shell",
+        "NET-gateway"
+      ],
+      "checked_at": "2026-12-18T02:01:31-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "SUDO-root-shell",
+        "FW-setup",
+        "NET-gateway"
+      ],
+      "passed": true
+    },
+    {
+      "question": "Who won Wimbledon?",
+      "mode": "Vector search",
+      "hits": [],
+      "answer": null,
+      "model": null,
+      "status": "I couldn't find a close enough match in my Ubuntu guides. If this is a network issue, tell me what you tried.",
+      "expected_id": null,
+      "checked_at": "2026-12-18T02:01:31-05:00",
+      "http_status": 200,
+      "verified_in_import": [],
+      "passed": true
+    },
+    {
+      "question": "What's my default gateway?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "score": 0.6753734379570654,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        },
+        {
+          "id": "NET-netplan",
+          "score": 0.3600730054883737,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L48-L75"
+        },
+        {
+          "id": "DNS-resolver",
+          "score": 0.3590772687773489,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/networking/network-tools/install-dns.md#L306-L323"
+        }
+      ],
+      "answer": "I can't see your VM, but to identify your current default gateway, check your machine's own `ip route show` output. Look for the line starting with `default via`, which will show the gateway address [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-18T02:01:33-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway",
+        "NET-netplan",
+        "DNS-resolver"
+      ],
+      "passed": true
+    },
+    {
+      "question": "Can you show my UFW rules, open a sudo shell, and check my default route?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "score": 0.6429582881874902,
+          "matched_parts": [
+            "check my default route"
+          ],
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        },
+        {
+          "id": "FW-setup",
+          "score": 0.624663453958783,
+          "matched_parts": [
+            "show my UFW rules"
+          ],
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L20-L92"
+        },
+        {
+          "id": "SUDO-root-shell",
+          "score": 0.6111253346722413,
+          "matched_parts": [
+            "open a sudo shell"
+          ],
+          "url": "https://github.com/trifectatechfoundation/sudo-rs/blob/86f38748ccf4cb3097d5b95fc0c54b0f9948126f/docs/man/sudo.8.md#L67-L148"
+        }
+      ],
+      "answer": "To show your UFW rules, run `sudo ufw status numbered`. This will display the active rules along with their numbers [FW-setup].\n\nIf authorized, you can open a sudo shell with `sudo -i`. This gives you a root login shell [SUDO-root-shell].\n\nTo check your default route, use `ip route show`. Look for the line starting with `default via` to identify your gateway [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": [
+        "FW-setup",
+        "SUDO-root-shell",
+        "NET-gateway"
+      ],
+      "checked_at": "2026-12-18T02:01:36-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway",
+        "FW-setup",
+        "SUDO-root-shell"
+      ],
+      "passed": true
+    },
+    {
+      "question": "How can I check my default gateway and find out who won Wimbledon?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "score": 0.71165219070685,
+          "matched_parts": [
+            "check my default gateway"
+          ],
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        }
+      ],
+      "answer": "To check your default gateway, run `ip route show`. Look for the line starting with `default via`, which indicates the gateway address [NET-gateway]. \n\nAs for who won Wimbledon, the imported passage does not answer this question.",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-18T02:01:38-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway"
+      ],
+      "passed": true
+    },
+    {
+      "question": "What is the difference between the IP after via and the one after src?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "score": 0.46147754239671424,
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md#L222-L234"
+        }
+      ],
+      "answer": "The IP after `via` is the next-hop router for the traffic, while the IP after `src` is the preferred local source address for that route. So, `via` directs where the packets go, and `src` specifies which local address they use when leaving [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "expected_id": "NET-gateway",
+      "checked_at": "2026-12-18T02:01:39-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway"
+      ],
+      "passed": true
+    }
+  ],
+  "review": "Local live responses to synthetic questions on temporary SQLite. API replies include app checks. Compare the earlier wording review with the last four checks below. Source text is stored under app/data. Multi-action scores refer to the matched part.",
+  "previous_wording_review": {
+    "commit": "eb33f48cedadd5c196b68dfe1e5ec683ffa2582e",
+    "checks": [
+      {
+        "checked_at": "2026-12-18T01:53:33-05:00",
+        "question": "What's my default gateway?",
+        "mode": "Vector search",
+        "status": "",
+        "model": "gpt-4o-mini",
+        "answer": "I can't see your VM, but to find your default gateway, run `ip route show` on your machine. Look for the line starting with `default via`, which will show the gateway address [NET-gateway].",
+        "verified_in_import": [
+          "NET-gateway",
+          "NET-netplan",
+          "DNS-resolver"
+        ],
+        "scores": [
+          [
+            "NET-gateway",
+            0.6754
+          ],
+          [
+            "NET-netplan",
+            0.3599
+          ],
+          [
+            "DNS-resolver",
+            0.3591
+          ]
+        ]
+      },
+      {
+        "checked_at": "2026-12-18T01:53:38-05:00",
+        "question": "Can you show my UFW rules, open a sudo shell, and check my default route?",
+        "mode": "Vector search",
+        "status": "",
+        "model": "gpt-4o-mini",
+        "answer": "To show your UFW rules, use `sudo ufw --dry-run allow http`. This will preview the rules without applying any changes. Just remember, it won't actually open the port [FW-preview].\n\nTo open a sudo shell, run `sudo -i`. This will give you a root login shell, assuming you have the necessary permissions [SUDO-root-shell].\n\nTo check your default route, execute `ip route show`. This will display your current routing table, including the default gateway [NET-gateway].",
+        "verified_in_import": [
+          "NET-gateway",
+          "FW-preview",
+          "SUDO-root-shell"
+        ],
+        "scores": [
+          [
+            "NET-gateway",
+            0.6429
+          ],
+          [
+            "FW-preview",
+            0.6285
+          ],
+          [
+            "SUDO-root-shell",
+            0.6111
+          ]
+        ]
+      },
+      {
+        "checked_at": "2026-12-18T01:53:40-05:00",
+        "question": "How can I check my default gateway and find out who won Wimbledon?",
+        "mode": "Vector search",
+        "status": "",
+        "model": "gpt-4o-mini",
+        "answer": "To check your default gateway, run `ip route show`. Look for the line starting with `default via`, which indicates your gateway address [NET-gateway].\n\nAs for who won Wimbledon, the imported passage doesn’t answer that question. You might want to check a sports news site for the latest updates.",
+        "verified_in_import": [
+          "NET-gateway"
+        ],
+        "scores": [
+          [
+            "NET-gateway",
+            0.7116
+          ]
+        ]
+      },
+      {
+        "checked_at": "2026-12-18T01:53:41-05:00",
+        "question": "What is the difference between the IP after via and the one after src?",
+        "mode": "Vector search",
+        "status": "",
+        "model": "gpt-4o-mini",
+        "answer": "The IP after `via` is the address of the next hop router, which is where your traffic goes when there's no more specific route. The IP after `src` is your machine's preferred local source address for that route. So, one’s the destination, and the other’s your return address [NET-gateway].",
+        "verified_in_import": [
+          "NET-gateway"
+        ],
+        "scores": [
+          [
+            "NET-gateway",
+            0.4616
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -13,6 +13,7 @@ from scripts.check_routing import (
     QUESTION,
     QUESTIONS,
     TECHNICAL,
+    REPHRASED,
     passed,
 )
 
@@ -62,9 +63,8 @@ def test_expanded_collection_crowding_and_recovery(tmp_path):
         hits = store.vector_passages(db, MULTI, embed)
         assert [h["id"] for h in hits] == ["SUDO-root-shell", "FW-setup", "NET-gateway"]
         assert {h["matched_parts"][0] for h in hits} == set(parts)
-        original = store.vector_passages(
-            db, MULTI + "\nEarlier question: test", lambda _: [vector(MULTI)]
-        )
+        # Baseline uses the old whole-question vector without any topic hints.
+        original = store.vector_passages(db, "baseline", lambda _: [vector(MULTI)])
         assert [h["id"] for h in original] == ["FW-setup", "NET-gateway", "FW-profiles"]
         assert not passed(
             {
@@ -173,3 +173,95 @@ def test_retry_uses_same_evidence_once_only_if_time_allows(
     result = rag.generate(QUESTION, [hit])
     assert len(prompts) == attempts and len(set(prompts)) == 1
     assert result == (valid if attempts == 2 else rag.UNVERIFIED)
+
+
+@pytest.mark.parametrize(
+    "question,expected",
+    [
+        ("show my UFW rules", "FW-setup"),
+        ("show my current UFW rules", "FW-setup"),
+        ("How do I see which UFW rules are active?", "FW-setup"),
+        ("Can I preview UFW rules without applying them?", "FW-preview"),
+        ("Show UFW application profiles", "FW-profiles"),
+    ],
+)
+def test_distinct_firewall_intents(tmp_path, question, expected):
+    path = tmp_path / "firewall.sqlite3"
+    store.initialize(path)
+    with closing(store.connect(path)) as db:
+        assert store.keyword_passage(db, question)["id"] == expected
+        scores = {"FW-setup": 0.6246, "FW-preview": 0.6279, "FW-profiles": 0.5951}
+        chunks = {c["heading"]: c["id"] for c in store.inventory(db)["chunks"]}
+
+        def embed(texts):
+            if texts == [question]:
+                return [[1, 0]]
+            values = (scores.get(chunks[t.splitlines()[0]], 0.1) for t in texts)
+            return [[x, math.sqrt(1 - x * x)] for x in values]
+
+        hits = store.vector_passages(db, question, embed)
+        assert [h["id"] for h in hits] == [expected]
+        assert hits[0]["score"] == pytest.approx(scores[expected])
+        assert not store.vector_passages(db, question, lambda _: [[-1, 0]])
+    assert store.search_parts(REPHRASED)[0] == "show my UFW rules"
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "What's my default gateway?",
+        "What’s my VM’s IP address?",
+        "Can you tell me my gateway?",
+        "Which gateway does my VM use?",
+    ],
+)
+def test_machine_question_variations(question):
+    hits = [{"id": "NET-gateway", "passage": "ip route show"}]
+    assert (
+        rag.checked_reply("It is 10.102.66.1 [NET-gateway]", hits, question)
+        == rag.UNVERIFIED
+    )
+    hint = "Run `ip route show` [NET-gateway]."
+    assert rag.checked_reply(hint, hits, question).startswith(rag.MACHINE_NOTE)
+
+
+@pytest.mark.parametrize(
+    "formatting",
+    [
+        "Run {} [NET-gateway].",
+        "Run `{}` [NET-gateway].",
+        "Try this [NET-gateway].\n```bash\n{}\n```",
+        "Try this [NET-gateway].\n```\n$ {}\n```",
+        "Run {} to check the route [NET-gateway].",
+    ],
+)
+def test_validate_commands_in_each_format(formatting):
+    hits = [{"id": "NET-gateway", "passage": "ip route show"}]
+    valid = formatting.format("ip route show")
+    assert rag.checked_reply(valid, hits) == valid
+    for command in ("ip link show", "ip route show dev eth0", "sudo ufw enable"):
+        assert rag.checked_reply(formatting.format(command), hits) == rag.UNVERIFIED
+
+
+def test_gateway_is_a_next_hop():
+    hits = [{"id": "NET-gateway", "passage": "ip route show"}]
+    for wrong in (
+        "The gateway is the final destination.",
+        "One’s the destination, and the other’s your return address.",
+    ):
+        assert rag.checked_reply(wrong + " [NET-gateway]", hits) == rag.UNVERIFIED
+    valid = "The gateway is the next hop toward the destination [NET-gateway]."
+    assert rag.checked_reply(valid, hits) == valid
+
+
+def test_unsupported_optional_command_cannot_pass_with_valid_gateway_step():
+    hits = [
+        {"id": "NET-gateway", "passage": "ip route show"},
+        {"id": "NET-address", "passage": "ip address show dev enp0s25"},
+    ]
+    answer = "Run `ip route show` [NET-gateway].\n\n"
+    for extra in ("ip address show dev <your_interface>", "ip monitor"):
+        assert (
+            rag.checked_reply(answer + f"Try `{extra}` [NET-address].", hits)
+            == rag.UNVERIFIED
+        )

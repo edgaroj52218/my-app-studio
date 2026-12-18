@@ -92,6 +92,22 @@ STOP = set(
 )
 
 
+def firewall_topic(question):
+    """Disambiguate closely related UFW guides only for explicit firewall tasks."""
+    text = question.split("\nEarlier question:", 1)[0].lower()
+    if not re.search(r"\b(?:ufw|firewalls?)\b", text):
+        return None
+    if re.search(
+        r"\b(?:preview|dry[- ]run|simulate|without applying|would happen)\b", text
+    ):
+        return "FW-preview"
+    if re.search(r"\b(?:profiles?|app (?:info|list))\b", text):
+        return "FW-profiles"
+    if re.search(r"\b(?:rules|status|active|enabled|numbered|verbose)\b", text):
+        return "FW-setup"
+    return None
+
+
 def keyword_passage(db, question):
     """Return a real FTS hit for keyless preview; label this separately from vectors."""
     terms = set(re.findall(r"[a-z0-9]+", question.lower())) - STOP
@@ -101,8 +117,9 @@ def keyword_passage(db, question):
     row = db.execute(
         "SELECT chunks.id, chunks.heading, chunks.passage, chunks.url "
         "FROM terms JOIN chunks ON chunks.id=terms.id WHERE terms MATCH ? "
+        "AND (?2 IS NULL OR chunks.id NOT LIKE 'FW-%' OR chunks.id=?2) "
         "ORDER BY bm25(terms,0,3,1), chunks.id LIMIT 1",
-        (query,),
+        (query, firewall_topic(question)),
     ).fetchone()
     return passage_record(row) if row else None
 
@@ -124,13 +141,14 @@ def cosine(first, second):
     return dot / (math.hypot(*first) * math.hypot(*second))
 
 
-def _rank(db, vector):
-    """Compute the same cosine cutoff and stable ordering for every search."""
+def _rank(db, vector, question):
+    """Exclude competing UFW topics before the cutoff and top-three limit."""
     db.create_function("similarity", 1, lambda v: cosine(json.loads(v), vector))
     rows = db.execute(
         "SELECT id,heading,passage,url,similarity(vector) AS score FROM chunks "
-        "WHERE score >= ? ORDER BY score DESC,id LIMIT 3",
-        (MIN_SIMILARITY,),
+        "WHERE score >= ? AND (?2 IS NULL OR id NOT LIKE 'FW-%' OR id=?2) "
+        "ORDER BY score DESC,id LIMIT 3",
+        (MIN_SIMILARITY, firewall_topic(question)),
     )
     return [passage_record(row) for row in rows]
 
@@ -169,10 +187,10 @@ def _search(db, question, embed):
     parts = search_parts(question)
     vectors = embed(parts)
     if len(parts) == 1:
-        return _rank(db, vectors[0])
+        return _rank(db, vectors[0], question)
     selected = {}
     for part, vector in zip(parts, vectors, strict=True):
-        ranked = _rank(db, vector)
+        ranked = _rank(db, vector, part)
         if ranked:
             best = ranked[0]
             hit = selected.setdefault(best["id"], best)

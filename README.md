@@ -158,10 +158,17 @@ Ordinary questions and context-dependent follow-ups keep a single search.
 The split uses English verb and punctuation patterns and can miss other wording.
 Both paths use one daily slot per message.
 
+For explicit UFW questions, both vector and keyword search distinguish active
+rules, proposed changes and application profiles. A request to show current
+rules excludes the preview and profile passages. The usual similarity cutoff
+still applies. A dry run cannot tell you which rules are currently in force.
+
 Before displaying generated text, Ping checks the bracketed source IDs against
 the retrieved set. For separate actions, each selected passage must be cited.
-Ping also checks some quoted output labels and common inline commands against
-the cited text. If an unverified draft comes back in under eight seconds,
+Ping checks terminal lines, selected output labels and common command patterns
+in inline code and prose against the cited text. It also rejects common claims
+that equate a next hop with a final destination. These checks depend on wording.
+If an unverified draft comes back in under eight seconds,
 Ping makes at most one additional generation call with the same evidence.
 That can add provider cost within the same daily slot. A second failure or
 a slow unverified draft leaves the guides available without an answer. These
@@ -254,6 +261,11 @@ answers against the cited text as well as inspecting the pass flags.
 ```powershell
 .\.venv\Scripts\python.exe -m scripts.check_routing --technical --demo --live
 ```
+
+Append `--variations` to include four additional prompts covering UFW wording,
+a contracted gateway question, a partially supported question and the meaning
+of `via` and `src`. The combined check uses all 12 slots in a temporary local
+database. Review the wording and the cited evidence in the generated report.
 
 ### Check one question against a running app
 

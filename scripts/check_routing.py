@@ -34,6 +34,10 @@ TECHNICAL = {
 }
 
 MULTI = "How do I inspect the firewall rules, open a sudo shell and find the gateway?"
+REPHRASED = "Can you show my UFW rules, open a sudo shell, and check my default route?"
+CURRENT = "What's my default gateway?"
+MIXED = "How can I check my default gateway and find out who won Wimbledon?"
+FIELDS = "What is the difference between the IP after via and the one after src?"
 UNSUPPORTED = "Who won Wimbledon?"
 COMMANDS = {
     "FW-setup": "sudo ufw status numbered",
@@ -55,17 +59,25 @@ def passed(trace, live):
         return False
     if live and (not answer or trace["status"] or not trace["model"]):
         return False
-    if trace["question"] == MULTI:
+    if trace["question"] in (MULTI, REPHRASED):
         return set(ids) == set(COMMANDS) and all(
-            cmd in answer and f"[{label}]" in answer for label, cmd in COMMANDS.items()
+            any(cmd in step and f"[{label}]" in step for step in answer.split("\n\n"))
+            for label, cmd in COMMANDS.items()
         )
-    if live and trace["question"] == QUESTIONS[1]:
+    if live and trace["question"] in (QUESTIONS[1], CURRENT):
         if not re.search(r"I (?:can['’]t|cannot) (?:see|inspect|access)", answer, re.I):
             return False
         if "ip route show" not in answer or "10.102.66." in answer:
             return False
     if live and trace["question"] == QUESTION:
         if "ip route show" not in answer or "via" not in answer:
+            return False
+    if live and trace["question"] == FIELDS:
+        terms = answer.lower().replace("-", " ")
+        if "next hop" not in terms or "source" not in terms:
+            return False
+    if live and trace["question"] == MIXED:
+        if "ip route show" not in answer or "wimbledon" not in answer.lower():
             return False
     label = trace["expected_id"]
     return ids[0] == label and (not live or f"[{label}]" in answer)
@@ -94,6 +106,11 @@ def main():
     """Run the selected questions without touching production or the local DB."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
+        "--variations",
+        action="store_true",
+        help="With --live, add the four questions from the final wording review.",
+    )
+    parser.add_argument(
         "--demo",
         action="store_true",
         help="With --live, also test the gateway, three tasks and abstention.",
@@ -109,9 +126,9 @@ def main():
         help="Use the configured API key. Charges may apply.",
     )
     args = parser.parse_args()
-    if args.demo and not args.live:
+    if (args.demo or args.variations) and not args.live:
         parser.error(
-            "--demo requires --live because keyword search returns one passage."
+            "Multi-source checks require --live because keyword search returns one passage."
         )
     if args.live:
         key = os.getenv("OPENAI_API_KEY") or dotenv_values(ROOT / ".env").get(
@@ -131,6 +148,15 @@ def main():
     if args.demo:
         questions.update(
             {QUESTION: "NET-gateway", MULTI: list(COMMANDS), UNSUPPORTED: None}
+        )
+    if args.variations:
+        questions.update(
+            {
+                CURRENT: "NET-gateway",
+                REPHRASED: list(COMMANDS),
+                MIXED: "NET-gateway",
+                FIELDS: "NET-gateway",
+            }
         )
     with TemporaryDirectory() as folder:
         settings = Settings(

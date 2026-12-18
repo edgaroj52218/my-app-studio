@@ -1,6 +1,38 @@
 # IS373 Individual Final · evidence audit
 
-## December 18, 2026 · PR #15 review
+## December 18, 2026 · Final wording checks
+
+The [PR #15 checks](https://github.com/edgaroj52218/my-app-studio/pull/15/checks) track the latest revision. The portfolio, assistant and audit share this PR. The earlier reviews below describe the state at the time of each check. This record contains pre-deployment results. Verify [the case studies page][final], both articles, 15 imported passages and a live citation after release. The Canvas submission is separate.
+
+### Four corrections
+
+- **Existing UFW rules.** At `eb33f48`, “show my UFW rules” in a three-part question retrieved FW-preview (0.628) ahead of FW-setup (0.625). Ping offered a proposed HTTP rule instead of showing active rules. For explicit firewall tasks, [retrieval](../app/rag_store.py) now excludes competing UFW topics before selecting matches. Inspection, preview and application profiles use distinct evidence. Both keyword and vector search apply the filter. This preserves the 0.30 cutoff and three-passage cap.
+- **Command checks.** [Reply validation](../app/features/evidence.py) compares terminal lines, common inline and prose commands and selected field labels to the cited text. Synthetic cases exercise supported and unsupported commands, including a substituted interface placeholder. This checks literal text. It cannot determine whether all advice is appropriate for a particular machine.
+- **Current machine.** Contracted questions and requests such as “Can you tell me my gateway?” now trigger the access warning. Simulated replies that assign the guide’s example IP to the user are withheld. The earlier live reply to “What's my default gateway?” already gave a warning, but the earlier validator let a simulated incorrect reply through.
+- **Route terminology.** One earlier reply ended with a misleading analogy. The instructions now identify the router after `via` as the next hop and `src` as the preferred local source. Common phrases equating the next hop with the final destination are rejected.
+
+The [regression tests](../tests/test_ping_evidence.py) use synthetic inputs, including a near tie based on measured scores. An intermediate live run withheld a gateway reply. A diagnostic run produced an unnecessary second command with a placeholder missing from the excerpt. The revised prompt asks Ping to stay on the requested task and copy commands literally. Detection is limited to recognized wording and command formats. Review citations before acting.
+
+### Final local results
+
+Codex ran `python -m scripts.check_routing --live --technical --demo --variations` against a temporary database. All 12 checks passed. The [comparison record](review/ping-final-local-2026-12-18.json) includes four earlier replies from `eb33f48` and all 12 final responses. Both three-part questions produced the three requested commands with corresponding citations. The five separate keyword prompts also passed.
+
+| Additional wording | Final evidence | Observed answer |
+|---|---|---|
+| What's my default gateway? | NET-gateway | Stated that Ping cannot inspect the VM, then explained how to check locally. |
+| Show UFW rules, open a sudo shell and check the default route | FW-setup 0.625, SUDO-root-shell 0.611, NET-gateway 0.643 | Gave `sudo ufw status numbered`, `sudo -i` and `ip route show`. The separate preview prompt still produced the dry-run example. |
+| Check the gateway and find out who won Wimbledon | NET-gateway | Answered the supported portion and declined the sports question. |
+| Difference between via and src | NET-gateway | Identified the next hop and preferred local source without equating the router with the final destination. |
+
+The HTML view supplies the sudo authorization reminder even when generated text omits it. Passing the saved checks does not ensure identical future model responses.
+
+Full `python studio.py check` results for the final wording changes:
+
+- Linux Docker with Python 3.12 passed 170 foundation, 21 contract and eight browser tests (199 total).
+- Local Windows passed 167 foundation, 21 contract and eight browser tests (196 total). Two platform cases skipped. WinError 1314 prevented creating a temporary symlink in `test_revision_does_not_read_symlinked_private_file`. Linux passed that test. Black and Pylint passed on both platforms.
+- Chromium replayed all 12 saved responses at 320, 390 and 1280 px. The local template showed the expected import links and matched actions without horizontal overflow.
+
+## December 18, 2026 · Earlier PR #15 review
 
 The portfolio and Ping are consolidated in [draft PR #15][chat]. [Actions for the initial consolidated commit](https://github.com/edgaroj52218/my-app-studio/actions/runs/50235385141) passed on Linux and Windows at `69024b4`. Those jobs predate this correction. Check [the latest PR checks](https://github.com/edgaroj52218/my-app-studio/pull/15/checks) separately. Merge, deployment and a Canvas change remain pending. The last anonymous check on December 18 returned 404 on the three new portfolio paths and found five passages on the host. The intended URL after a verified deployment is [Case studies][final].
 
