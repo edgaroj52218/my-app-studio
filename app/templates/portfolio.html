@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Building my IT portfolio · {{ brand.name }}{% endblock %}
+{% block content %}
+<article class="review-page">
+  <a href="/projects/case-studies">Back to case studies</a>
+  <h1>Building my IT portfolio</h1>
+  <p class="lede">A hiring manager reading “Linux” on my résumé still has a question. What did I actually do when several machines had to communicate?</p>
+  <p><a class="button" href="/">Visit my portfolio</a> · <a href="https://github.com/edgaroj52218/my-app-studio">Application code</a></p>
+
+  <h2>Why I lead with systems integration</h2>
+  <p>I’m targeting an entry-level <strong>Technical Support Specialist</strong> role focused on Linux, networking and IT infrastructure. I compared network administration with technical support. Support lets me use my experience with virtual machines and systems integration while developing my networking skills.</p>
+  <p>For IT hiring managers and technical recruiters, I wanted each project to answer a question raised by an employer’s responsibilities.</p>
+  <ul>
+    <li><strong>Can I troubleshoot connectivity?</strong> Essex County College’s <a href="https://essex.peopleadmin.com/postings/4793">Network Aide</a> posting calls for diagnosing network problems and maintaining records. I put <a href="/projects/it490">IT490 Systems Integration</a> first. I worked on UFW rules and PHP session checks through RabbitMQ on a team system split across four Linux VMs.</li>
+    <li><strong>Can I explain a result?</strong> Capital Group’s 2027 Technology Support Analyst I role emphasized helping users and documenting solutions. In <a href="/projects/career-pathway-explorer">Career Pathway Explorer</a>, I built the student search form and showed why a career matched, with a source the student could open.</li>
+    <li><strong>Can someone verify my instructions?</strong> Vultr’s <a href="https://jobs.ashbyhq.com/vultr/130eac96-6ec0-47fb-b57b-357f9ed799a9">Technical Support Specialist</a> role connects Linux troubleshooting with maintaining support documentation. My <a href="/projects/linux-networking-assistant">Linux assistant</a> pairs commands with the passages behind them.</li>
+  </ul>
+  <p><a href="https://github.com/edgaroj52218/is373-individual-projects#employer-research">All three employer records</a> · <a href="https://github.com/edgaroj52218/is373-individual-projects#career-direction-comparison">Career comparison</a></p>
+
+  <h2>One overview, separate case studies</h2>
+  <p>A single scrolling page would be easy to scan until every project included its architecture, tests and team responsibilities. I chose a short homepage with separate articles so a recruiter can find my target role quickly and a technical reader can inspect one contribution in depth.</p>
+  <p>FastAPI serves the public pages. Jinja2 templates share the navigation and footer, and CSS adapts the layout to narrow screens. JavaScript adds interaction to the assistant. Visitors can read all the projects without signing in.</p>
+  <p><a href="https://github.com/edgaroj52218/is373-individual-projects#portfolio-layout-comparison">Layout comparison</a> · <a href="https://github.com/edgaroj52218/my-app-studio/tree/main/app/templates">Templates</a></p>
+
+  <h2>What a guest saw</h2>
+  <p>A peer found both “Log in” and “Member space” before signing in and raised a concern about the public résumé PDF. I acted on <a href="https://github.com/edgaroj52218/my-app-studio/issues/9">issue #9</a> in <a href="https://github.com/edgaroj52218/my-app-studio/pull/14">PR #14</a>. Guests now see “Log in” and signed-in visitors see “Member space.” The <a href="/#resume">résumé section</a> directs requests to LinkedIn.</p>
+  <p>The Chromium test follows the menu through login and logout. On December 11, 2026, a <a href="https://github.com/edgaroj52218/is373-individual-projects/blob/main/review4-hosted-check.json">hosted check</a> found the guest link and LinkedIn request, opened both team case studies and got a 404 at the old PDF address.</p>
+  <p>I chose the target role and projects, reviewed the feedback and confirmed the peer retry. The <a href="https://github.com/edgaroj52218/is373-individual-projects#review-4-portfolio">retest notes</a> summarize how a visitor found the role and supporting work. ChatGPT and Codex helped implement the site, write tests and draft the documentation. A peer finding the projects still leaves open how a hiring manager would evaluate them.</p>
+</article>
+{% endblock %}

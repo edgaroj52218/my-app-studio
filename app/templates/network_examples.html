@@ -1,0 +1,35 @@
+{% macro highlight(text, values) -%}
+  {%- for part, label in example_parts(text, values) -%}
+    {%- if label -%}
+      <mark class="example-value" title="{{ label }} · example only">{{ part }}</mark>
+    {%- else -%}
+      {{ part }}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endmacro %}
+
+{% macro notice(values, text) %}
+  <div class="example-note" role="note" aria-label="Example values">
+    <strong>Example values only</strong>
+    <p>The assistant can’t see your VM. Compare <mark class="example-value">highlighted values</mark> with your own output. In commands, substitute your own values.</p>
+    {% if "default via" in text or "ip route" in text %}
+    <p>Run <code>ip route show</code>. Look for your gateway after <code>via</code>, interface after <code>dev</code> and source address after <code>src</code>.</p>
+    {% elif "Network interface" in values.values() or "MAC address" in values.values() or "IP address" in values.values() %}
+    <p>Run <code>ip addr</code> to find your interface names and addresses.</p>
+    {% endif %}
+    {% if "Port" in values.values() %}
+    <p>Confirm your SSH port and allow it before enabling the firewall.</p>
+    {% endif %}
+    {% if "UFW profile" in values.values() %}
+    <p>Choose an installed profile from <code>sudo ufw app list</code>.</p>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro passage(text) %}
+  {% set values = example_values(text) %}
+  {% if values %}
+  <p class="source-example-note">Highlighted values are examples from the guide. Check your own settings before using them.</p>
+  {% endif %}
+  <blockquote>{{ highlight(text, values) }}</blockquote>
+{% endmacro %}

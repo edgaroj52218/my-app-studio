@@ -29,7 +29,7 @@ def test_repeat_import_preserves_actual_records(client, settings):
     store.initialize(path)
     with closing(store.connect(path)) as db:
         assert store.inventory(db) == before
-    assert len(before["chunks"]) == 5
+    assert len(before["chunks"]) == 15
     assert "NET-gateway" in client.get("/rag/import").text
     assert client.get("/rag/license").text.startswith("Ubuntu Server documentation")
 
@@ -39,7 +39,7 @@ def test_real_keyword_retrieval_and_missing_evidence(client, monkeypatch):
     trace = client.post("/api/rag/ask", json={"question": QUESTION}).json()
     assert trace["hit"]["id"] == "NET-gateway"
     assert "ip route show" in trace["hit"]["passage"]
-    assert trace["hit"]["url"].endswith("#L217-L229")
+    assert trace["hit"]["url"].endswith("#L222-L234")
     assert trace["hits"] == [trace["hit"]]
     assert trace["answer"] is None and trace["mode"] == "Keyword preview"
     html = client.post("/rag", data={"question": QUESTION}).text
@@ -61,7 +61,7 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
         "Open a root login shell from a sudo-authorized user": 0.8,
         "Check the default gateway": 0.30,
         "List network interfaces": 0.30,
-        "Check an interface address": 0.2999,
+        "Check IPv4 and IPv6 addresses on one interface": 0.2999,
     }
     expected_ids = ["FW-setup", "SUDO-root-shell", "NET-gateway"]
     fixture_answer = (
@@ -75,7 +75,7 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
         batch_sizes.append(len(texts))
         if texts == [question]:
             return [[1, 0]]
-        matches = [scores[text.splitlines()[0]] for text in texts]
+        matches = [scores.get(text.splitlines()[0], 0.1) for text in texts]
         return [[score, math.sqrt(1 - score**2)] for score in matches]
 
     def fake_provider(endpoint, payload):
@@ -103,7 +103,7 @@ def test_multi_guide_answer_uses_and_displays_ranked_passages(client, monkeypatc
         assert f"Evidence [{hit['id']}]:\n{hit['passage']}" in prompts[0]
         assert f'href="{hit["url"]}"' in html
         assert f'cosine similarity {hit["score"]:.3f}' in html
-    assert batch_sizes == [5, 1, 1]
+    assert batch_sizes == [15, 1, 1]
 
 
 def test_answer_skips_generation_when_all_similarities_are_below_threshold(

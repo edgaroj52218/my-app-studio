@@ -1,22 +1,48 @@
 {
   "id": "FW",
   "title": "Firewall",
-  "publisher": "Canonical and Ubuntu Server documentation contributors",
-  "url": "https://ubuntu.com/server/docs/how-to/security/firewalls/",
-  "source": "https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/how-to/security/firewalls.md",
-  "revision": "8b5d700d9008122147dce1b5479f8f85bdf791de",
+  "publisher": "Canonical and Ubuntu documentation contributors",
+  "url": "https://ubuntu.com/os/docs/latest/how-to/security/firewalls/",
+  "source": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md",
+  "revision": "6306f658ad65cb7df98c1b7ef0648cada005448b",
+  "blob": "0a49aea1f38a152de9c2bb3342096fcd9557e49f",
   "license": "CC BY-SA 4.0",
-  "captured": "2026-12-01",
-  "transformation": "Adapted the enable, allow and status examples into a short setup sequence.",
+  "license_url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/LICENSE",
+  "captured": "2026-12-17",
+  "transformation": "Reordered examples to preserve SSH access and separated status, rule previews and application profiles. The server access precaution is an editorial reminder.",
   "chunks": [
     {
       "id": "FW-setup",
       "heading": "Set up UFW on Ubuntu and inspect the firewall rules",
       "lines": [
-        14,
-        85
+        20,
+        92
       ],
-      "text": "Ubuntu uses ufw for its host firewall. It is initially disabled. If you administer the machine over SSH, allow the SSH port you actually use before enabling the firewall. For SSH on the standard port, the guide’s example is sudo ufw allow 22. Run sudo ufw enable to activate the firewall. Run sudo ufw status numbered to inspect the active rules and their numbers."
+      "text": "Ubuntu uses UFW for its host firewall. UFW starts disabled by default. If you manage a machine over SSH, confirm and allow the actual SSH port before enabling the firewall. For the standard SSH port the guide shows sudo ufw allow 22. With authorization, sudo ufw enable activates the firewall. Inspect the active firewall rules and their numbers using sudo ufw status numbered. To request more detail on status, run sudo ufw status verbose.",
+      "references": [
+        {
+          "title": "Ubuntu OS · Firewall status and verbose output",
+          "url": "https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md#L151-L180"
+        }
+      ]
+    },
+    {
+      "id": "FW-preview",
+      "heading": "Preview a UFW rule without applying it",
+      "lines": [
+        118,
+        127
+      ],
+      "text": "To see what a proposed firewall change would do without applying it, use the UFW --dry-run option. With permission, sudo ufw --dry-run allow http previews the rules for HTTP. This preview does not open a port or show that traffic is allowed by the current configuration."
+    },
+    {
+      "id": "FW-profiles",
+      "heading": "Inspect UFW application profiles, ports and protocols",
+      "lines": [
+        179,
+        229
+      ],
+      "text": "With permission, run sudo ufw app list to see installed application profiles. Use sudo ufw app info Samba to inspect the ports and protocols defined by one profile. Replace Samba with a name from your own list. Profiles live in /etc/ufw/applications.d. A profile describes an application’s requirements and does not prove that access is enabled."
     }
   ]
 }

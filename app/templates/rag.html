@@ -1,41 +1,51 @@
 {% extends "base.html" %}
-{% block title %}Linux Networking Assistant · {{ brand.name }}{% endblock %}
+{% block title %}Chat with Ping · Linux Networking Assistant · {{ brand.name }}{% endblock %}
 {% block content %}
 <section class="chat" aria-labelledby="chat-title">
-  <header class="chat-header">
-    <span class="terminal-mark" aria-hidden="true">&gt;_</span>
-    <h1 id="chat-title">Linux Networking Assistant</h1>
-    <a class="new-chat" href="/rag"{% if not result %} hidden{% endif %}>New chat</a>
-  </header>
   <div class="chat-panel">
+    <header class="chat-header">
+      <img src="/static/ping.svg" width="52" height="52" alt="">
+      <div>
+        <h1 id="chat-title">Ping</h1>
+        <p>Linux Networking Assistant</p>
+      </div>
+      <a class="new-chat" href="/rag"{% if not result %} hidden{% endif %}>New chat</a>
+    </header>
     <div class="chat-log" role="log" aria-label="Conversation" aria-live="polite" tabindex="0">
-      <div class="chat-message bot-message">
-        <strong class="speaker">Assistant</strong>
-        <p>What are you working on? I can help you read network output, check Ubuntu firewall rules, or use sudo. My answers link to the guides I use.</p>
+      <div class="chat-message bot-message welcome">
+        <strong class="speaker">Ping</strong>
+        <p>Hey, I’m Ping. I get weirdly excited when a packet finds its way home.</p>
+        <p>What’s your Ubuntu box doing? “It worked yesterday” is a perfectly good place to start.</p>
       </div>
       {% if result %}{% include "rag_turn.html" %}{% endif %}
     </div>
-    <fieldset class="chat-starters" hidden>
-      <legend>Start with a question</legend>
+    <details class="chat-starters" hidden>
+      <summary>Need a starting point?</summary>
+      <div class="starter-options" role="group" aria-label="Conversation starters">
       <button type="button" data-question="How can I check the default gateway on my Ubuntu VM and identify its address in the output?">Find my gateway</button>
       <button type="button" data-question="How do I list the network interfaces on Ubuntu?">List interfaces</button>
       <button type="button" data-question="How do I inspect my UFW firewall rules?">Check firewall rules</button>
-    </fieldset>
+      <button type="button" data-question="How can I tell which upstream DNS server my local resolver uses?">Trace DNS</button>
+      <button type="button" data-question="Why does an SSH configuration snippet override my main sshd_config and how can I validate it before restarting?">Validate SSH settings</button>
+      <button type="button" data-question="How can I preview a UFW rule without applying it?">Preview a UFW rule</button>
+      </div>
+    </details>
     <form class="chat-composer" method="post" action="/rag">
       <label for="question">Your message</label>
       <div class="chat-input">
-        <textarea name="question" id="question" rows="2" maxlength="400" required placeholder="Message the assistant…" aria-describedby="chat-privacy"></textarea>
+        <textarea name="question" id="question" rows="2" maxlength="400" required placeholder="Message Ping…" aria-describedby="chat-privacy"></textarea>
         <button type="submit" class="button">Send <span aria-hidden="true">↑</span></button>
+        <button type="button" class="stop-waiting" hidden>Stop waiting</button>
       </div>
-      <p id="chat-progress" role="status"></p>
       <p id="chat-error" role="alert" hidden></p>
     </form>
   </div>
   <footer class="chat-footer">
+    <p>I can’t inspect your machine. Addresses in the guides are examples.</p>
     <p id="chat-privacy">For live answers, recent messages and matching guide passages are sent to OpenAI. Leave out private details.</p>
     <a href="/rag/import" target="_blank" rel="noopener" title="Open in a new tab">Browse source guides</a>
     <a href="https://github.com/edgaroj52218/my-app-studio" target="_blank" rel="noopener" title="Open in a new tab">Application repository</a>
   </footer>
 </section>
-<script src="/static/rag-chat.js" defer></script>
+<script src="/static/rag-chat.js?v=2" defer></script>
 {% endblock %}

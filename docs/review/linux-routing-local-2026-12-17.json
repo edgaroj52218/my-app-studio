@@ -1,0 +1,88 @@
+{
+  "environment": "Local FastAPI TestClient with temporary SQLite",
+  "source_fingerprint": "1d0474a22048aa33ececb9cc657ba81cbdc6fb876a1fbc55c6fad9101059baed",
+  "live_requested": true,
+  "embedding_model": "text-embedding-3-small",
+  "min_similarity": 0.3,
+  "checks": [
+    {
+      "question": "Which next hop does traffic use when no more specific path matches?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "heading": "Check the default gateway",
+          "passage": "Routing note: A default route provides a fallback path for traffic when no more specific route matches the destination. In a default route with a gateway, the next hop is the router after `via`. The `src` field gives the preferred local source address for that route. To identify the current gateway, check the machine's own `ip route show` output. The following addresses are examples only.\n\nGuide example:\nYou can also use the `ip` command to verify your default gateway configuration:\n\nip route show\n\ndefault via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100\n10.102.66.0/24 dev eth0 proto kernel scope link src 10.102.66.200\n10.102.66.1 dev eth0 proto dhcp scope link src 10.102.66.200 metric 100",
+          "url": "https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/explanation/networking/configuring-networks.md#L217-L229",
+          "score": 0.3745686349948758,
+          "references": [
+            {
+              "title": "RFC 1812 §5.2.4.3 · Longest match and default routes",
+              "url": "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3"
+            },
+            {
+              "title": "Linux ip-route(8) · via and src",
+              "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html#DESCRIPTION"
+            }
+          ]
+        }
+      ],
+      "answer": "When no more specific path matches, traffic uses the default route, which provides a fallback path. The next hop for this default route is specified by the gateway address that follows `via`. \n\nTo identify the current gateway, you can use the following command:\n\n```bash\nip route show\n```\n\nThis command will display the routing table, including the default route and its associated next hop. For example, the output might look like this:\n\n```\ndefault via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100\n10.102.66.0/24 dev eth0 proto kernel scope link src 10.102.66.200\n10.102.66.1 dev eth0 proto dhcp scope link src 10.102.66.200 metric 100\n```\n\nIn this example, the next hop for the default route is `10.102.66.1` [NET-gateway].",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "checked_at": "2026-12-17T23:12:16-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway"
+      ]
+    },
+    {
+      "question": "How does the gateway address differ from the source address in the example default route, and which gateway is my VM using right now?",
+      "mode": "Vector search",
+      "hits": [
+        {
+          "id": "NET-gateway",
+          "heading": "Check the default gateway",
+          "passage": "Routing note: A default route provides a fallback path for traffic when no more specific route matches the destination. In a default route with a gateway, the next hop is the router after `via`. The `src` field gives the preferred local source address for that route. To identify the current gateway, check the machine's own `ip route show` output. The following addresses are examples only.\n\nGuide example:\nYou can also use the `ip` command to verify your default gateway configuration:\n\nip route show\n\ndefault via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100\n10.102.66.0/24 dev eth0 proto kernel scope link src 10.102.66.200\n10.102.66.1 dev eth0 proto dhcp scope link src 10.102.66.200 metric 100",
+          "url": "https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/explanation/networking/configuring-networks.md#L217-L229",
+          "score": 0.6697077656118455,
+          "references": [
+            {
+              "title": "RFC 1812 §5.2.4.3 · Longest match and default routes",
+              "url": "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.2.4.3"
+            },
+            {
+              "title": "Linux ip-route(8) · via and src",
+              "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html#DESCRIPTION"
+            }
+          ]
+        },
+        {
+          "id": "NET-interfaces",
+          "heading": "List network interfaces",
+          "passage": "To quickly identify all available Ethernet interfaces, you can use the `ip` command from *iproute2* as shown below.\n\nip addr\n\n1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000\n    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00\n    inet 127.0.0.1/8 scope host lo\n       valid_lft forever preferred_lft forever\n    inet6 ::1/128 scope host\n       valid_lft forever preferred_lft forever\n2: enp0s25: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000\n    link/ether 00:16:3e:e2:52:42 brd ff:ff:ff:ff:ff:ff link-netnsid 0\n    inet 10.102.66.200/24 brd 10.102.66.255 scope global dynamic eth0\n       valid_lft 3257sec preferred_lft 3257sec\n    inet6 fe80::216:3eff:fee2:5242/64 scope link\n       valid_lft forever preferred_lft forever",
+          "url": "https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/explanation/networking/configuring-networks.md#L18-L41",
+          "score": 0.3120518195013781
+        },
+        {
+          "id": "NET-address",
+          "heading": "Check an interface address",
+          "passage": "To verify the IP address configuration of `enp0s25`, you can use the `ip` command in the following manner:\n\nip address show dev enp0s25\n\n10: enp0s25: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default qlen 1000\n    link/ether 00:16:3e:e2:52:42 brd ff:ff:ff:ff:ff:ff link-netnsid 0\n    inet 10.102.66.200/24 brd 10.102.66.255 scope global dynamic eth0\n       valid_lft 2857sec preferred_lft 2857sec\n    inet6 fe80::216:3eff:fee2:5242/64 scope link\n       valid_lft forever preferred_lft forever6",
+          "url": "https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/explanation/networking/configuring-networks.md#L190-L205",
+          "score": 0.3028652869023312
+        }
+      ],
+      "answer": "The gateway address differs from the source address in that the gateway address is the next hop for traffic when no more specific route matches the destination, while the source address is the preferred local address used for outgoing traffic on that route. In the example provided, the default route shows a gateway address of `10.102.66.1` and a source address of `10.102.66.200`:\n\n```\ndefault via 10.102.66.1 dev eth0 proto dhcp src 10.102.66.200 metric 100\n```\n\nTo identify the current gateway your VM is using, you can run the following command:\n\n```\nip route show\n```\n\nThis command will display the routing table, including the default gateway.",
+      "model": "gpt-4o-mini",
+      "status": "",
+      "checked_at": "2026-12-17T23:12:19-05:00",
+      "http_status": 200,
+      "verified_in_import": [
+        "NET-gateway",
+        "NET-interfaces",
+        "NET-address"
+      ]
+    }
+  ],
+  "review": "Compare each answer with its passages. Example addresses cannot establish the current VM configuration."
+}

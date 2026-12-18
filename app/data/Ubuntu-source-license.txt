@@ -1,7 +1,23 @@
-Ubuntu Server documentation: Configuring networks and Firewall
-Canonical and Ubuntu Server documentation contributors.
-Source: https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/explanation/networking/configuring-networks.md
-Documentation licensing: https://help.ubuntu.com/legal.html
-Firewall source: https://github.com/canonical/ubuntu-server-documentation/blob/8b5d700d9008122147dce1b5479f8f85bdf791de/docs/how-to/security/firewalls.md
-Creative Commons Attribution-ShareAlike 4.0 International: https://creativecommons.org/licenses/by-sa/4.0/
-The selected and reformatted passages are shared under the same license.
+Ubuntu Server documentation and Ubuntu OS documentation
+Canonical and Ubuntu documentation contributors
+Retrieved December 17, 2026 from the Ubuntu OS documentation repository.
+
+Configuring networks
+https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/explanation/networking/configuring-networks.md
+
+Domain Name Service (DNS)
+https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/networking/network-tools/install-dns.md
+
+Firewall
+https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/firewalls.md
+
+OpenSSH server
+https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/docs/how-to/security/ssh/openssh-server.md
+
+Upstream license
+https://github.com/canonical/ubuntu-os-documentation/blob/6306f658ad65cb7df98c1b7ef0648cada005448b/LICENSE
+
+The selected examples and adapted summaries are shared under the same
+Creative Commons Attribution-ShareAlike 4.0 International license.
+https://creativecommons.org/licenses/by-sa/4.0/
+Each JSON record identifies edits, source lines and additional references.

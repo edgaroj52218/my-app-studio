@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Case studies · {{ brand.name }}{% endblock %}
+{% block content %}
+<article class="review-page case-index">
+  <a href="/#projects">Back to projects</a>
+  <p class="eyebrow">{{ brand.name }} · Technical support</p>
+  <h1>Case studies</h1>
+  <p class="lede">Three projects that show how I document technical work, explain Ubuntu commands and connect services across Linux machines.</p>
+
+  <section class="panel">
+    <h2><a href="/projects/portfolio">Building my IT portfolio</a></h2>
+    <p>How three support and networking roles shaped the projects I feature, and how feedback changed the way visitors find my résumé.</p>
+    <p><a href="/">Visit the portfolio</a> · <a href="https://github.com/edgaroj52218/is373-individual-projects#employer-research">Employer research</a> · <a href="https://github.com/edgaroj52218/my-app-studio/tree/main/app/templates">Page templates</a></p>
+  </section>
+  <section class="panel">
+    <h2><a href="/projects/linux-networking-assistant">Linux Networking Assistant</a></h2>
+    <p>Follow a default gateway question from a stored passage to a cited answer. See what happened when a question needed three guides and when none applied.</p>
+    <p><a href="/rag">Try the assistant</a> · <a href="/rag/import">Inspect the sources</a> · <a href="https://github.com/edgaroj52218/is373-individual-projects/blob/main/review4-hosted-check.json">Hosted results</a> · <a href="https://github.com/edgaroj52218/my-app-studio/blob/main/app/rag_store.py">Retrieval code</a></p>
+  </section>
+  <section class="panel">
+    <h2><a href="/projects/it490">IT490 Systems Integration</a></h2>
+    <p>How I configured UFW firewall rules and worked on PHP session checks through RabbitMQ in a team application spread across four Linux virtual machines.</p>
+    <p><a href="https://github.com/kategomezb/Survivalists-IT490">Team repository</a> · <a href="https://github.com/kategomezb/Survivalists-IT490/commit/d6c70545994747e160de5467f4f73acfd2f330d8">My dashboard changes</a></p>
+  </section>
+</article>
+{% endblock %}

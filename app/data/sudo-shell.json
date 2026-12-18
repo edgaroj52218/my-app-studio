@@ -1,14 +1,15 @@
 {
   "id": "SUDO",
-  "title": "sudo(8) · Login shell and target user",
+  "title": "sudo-rs · login shell and policy checks",
   "publisher": "Trifecta Tech Foundation and sudo-rs contributors",
-  "url": "https://github.com/trifectatechfoundation/sudo-rs/blob/d403da3ca24f4ffdc675135d771fb0c9944aa81c/docs/man/sudo.8.md",
-  "source": "https://github.com/trifectatechfoundation/sudo-rs/blob/d403da3ca24f4ffdc675135d771fb0c9944aa81c/docs/man/sudo.8.md",
-  "revision": "d403da3ca24f4ffdc675135d771fb0c9944aa81c",
+  "url": "https://github.com/trifectatechfoundation/sudo-rs/blob/86f38748ccf4cb3097d5b95fc0c54b0f9948126f/docs/man/sudo.8.md",
+  "source": "https://github.com/trifectatechfoundation/sudo-rs/blob/86f38748ccf4cb3097d5b95fc0c54b0f9948126f/docs/man/sudo.8.md",
+  "revision": "86f38748ccf4cb3097d5b95fc0c54b0f9948126f",
+  "blob": "5871ba1066bcd7fd27ddc851152f709f3fcd25b7",
   "license": "MIT",
-  "license_url": "https://github.com/trifectatechfoundation/sudo-rs/blob/d403da3ca24f4ffdc675135d771fb0c9944aa81c/LICENSE-MIT",
-  "captured": "2026-12-01",
-  "transformation": "Summarized the login-shell and default target-user options. The example assumes the current user already has permission to run the shell through sudo.",
+  "license_url": "https://github.com/trifectatechfoundation/sudo-rs/blob/86f38748ccf4cb3097d5b95fc0c54b0f9948126f/LICENSE-MIT",
+  "captured": "2026-12-17",
+  "transformation": "Summarized the sudo-rs 0.2.16 manual. Examples assume a local account subject to an administrator’s policy.",
   "chunks": [
     {
       "id": "SUDO-root-shell",
@@ -17,7 +18,28 @@
         67,
         148
       ],
-      "text": "For a user already authorized by the sudo policy, sudo -i starts the target user's login shell. The default target user is root, so running sudo -i without a username opens a root login shell. The shell reads the target user's login startup files."
+      "text": "Only a user authorized by sudo policy may open a root shell. With permission, sudo -i starts a login shell for the target user. The default target is root. The shell reads login startup files such as .profile. The -u option selects a different target user when permitted.",
+      "references": [
+        {
+          "title": "sudo-rs · Authorization policy",
+          "url": "https://github.com/trifectatechfoundation/sudo-rs/blob/86f38748ccf4cb3097d5b95fc0c54b0f9948126f/docs/man/sudo.8.md#L19-L23"
+        }
+      ]
+    },
+    {
+      "id": "SUDO-policy",
+      "heading": "Check permitted commands and sudo privileges",
+      "lines": [
+        153,
+        158
+      ],
+      "text": "On sudo-rs, use sudo -l to list the privileges granted to your account or check whether a specific command is permitted. Use the list option twice for more detail. Listing permissions does not grant additional rights. By contrast, sudo -v refreshes the current session record and can request authentication.",
+      "references": [
+        {
+          "title": "sudo-rs · Authorization policy",
+          "url": "https://github.com/trifectatechfoundation/sudo-rs/blob/86f38748ccf4cb3097d5b95fc0c54b0f9948126f/docs/man/sudo.8.md#L19-L23"
+        }
+      ]
     }
   ]
 }

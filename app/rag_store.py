@@ -50,7 +50,10 @@ def initialize(path):
             for chunk in source["chunks"]:
                 first, last = chunk["lines"]
                 url = f"{source['source']}#L{first}-L{last}"
-                values = (chunk["id"], chunk["heading"], chunk["text"])
+                passage = chunk["text"]
+                if note := chunk.get("note"):
+                    passage = f"Routing note: {note}\n\nGuide example:\n{passage}"
+                values = (chunk["id"], chunk["heading"], passage)
                 db.execute("INSERT INTO chunks VALUES (?,?,?,?,NULL)", (*values, url))
                 db.execute("INSERT INTO terms VALUES (?,?,?)", values)
         db.execute(
@@ -58,6 +61,16 @@ def initialize(path):
             (snapshot, datetime.now(timezone.utc).isoformat(timespec="seconds")),
         )
         db.commit()
+
+
+def passage_record(row):
+    """Include references for explanatory notes alongside the pinned excerpt."""
+    record = dict(row)
+    for source in SOURCES:
+        for chunk in source["chunks"]:
+            if chunk["id"] == record["id"] and "references" in chunk:
+                record["references"] = chunk["references"]
+    return record
 
 
 def inventory(db):
@@ -68,7 +81,7 @@ def inventory(db):
     )
     return {
         "imported": db.execute("SELECT imported FROM manifest").fetchone()[0],
-        "chunks": [dict(row) for row in rows],
+        "chunks": [passage_record(row) for row in rows],
     }
 
 
@@ -91,7 +104,7 @@ def keyword_passage(db, question):
         "ORDER BY bm25(terms,0,3,1), chunks.id LIMIT 1",
         (query,),
     ).fetchone()
-    return dict(row) if row else None
+    return passage_record(row) if row else None
 
 
 def reserve_request(db):
@@ -132,4 +145,4 @@ def vector_passages(db, question, embed):
         "WHERE score >= ? ORDER BY score DESC,id LIMIT 3",
         (MIN_SIMILARITY,),
     )
-    return [dict(row) for row in rows]
+    return [passage_record(row) for row in rows]
